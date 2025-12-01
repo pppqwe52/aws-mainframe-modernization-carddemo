@@ -1,0 +1,8 @@
+從 code 逆向工程回 SA/SD 是很常見的情境,
+程式碼分析與理解 (SD → SA)
+
+關鍵產出
+
+程式模組清單與相依關係
+資料庫 Schema(從 DDL 或 ORM mapping 還原)
+整合介面清單(檔案、API、MQ等
