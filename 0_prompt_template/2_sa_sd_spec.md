@@ -45,10 +45,12 @@
 #### 5. 限制條件
 - **邊界條件**：從程式碼中的 IF 判斷式提取
 - **錯誤處理**：從程式碼中的錯誤處理邏輯提取
-- **呼叫的 Dependency**：
-  - 被呼叫的程式 (CALL/LINK/XCTL)
+
+#### 6. 系統相依性
+- 列出程式使用的所有外部資源：
   - 使用的 Copybook
-  - 存取的檔案/資料表
+  - 存取的檔案/資料表（含存取模式）
+  - 被呼叫的程式（含呼叫方式）
   - 使用的 BMS Map
 
 ---
@@ -158,7 +160,10 @@ sequenceDiagram
 | 密碼錯誤 | Invalid Password | 顯示訊息，停留登入畫面 | IF SEC-USR-PWD NOT = WS-INPUT-PWD |
 | 檔案讀取錯誤 | System Error | 顯示系統錯誤 | HANDLE CONDITION ERROR |
 
-**呼叫的 Dependency**：
+---
+
+##### 6. 系統相依性
+
 | 類型 | 名稱 | 用途 |
 |------|------|------|
 | Copybook | COSGN00.CPY | BMS Map 定義 |
@@ -278,7 +283,10 @@ sequenceDiagram
 | 超過信用額度 | 寫入錯誤檔，繼續處理 | 4 | IF TRAN-AMT > AVAILABLE |
 | 檔案 I/O 錯誤 | 中止處理 | 8 | FILE STATUS NOT = '00' |
 
-**呼叫的 Dependency**：
+---
+
+##### 6. 系統相依性
+
 | 類型 | 名稱 | 用途 |
 |------|------|------|
 | Copybook | CVTRA06Y.CPY | 交易輸入記錄 |
@@ -342,7 +350,7 @@ sequenceDiagram
 - `SQLCODE` → DB2 錯誤碼
 - `IF ... ERROR` → 錯誤判斷邏輯
 
-#### 4. Dependency 識別
+#### 4. 系統相依性識別
 - Copybook: `COPY copybook-name`
 - 檔案: `FILE('filename')` 或 `SELECT ... ASSIGN TO`
 - 程式: `LINK PROGRAM('name')` 或 `XCTL PROGRAM('name')`
@@ -392,7 +400,7 @@ sequenceDiagram
 - [ ] 循序圖正確反映程式邏輯
 - [ ] 輸入/輸出對應到具體的 Copybook 欄位
 - [ ] 錯誤處理來自程式碼中的明確邏輯
-- [ ] Dependency 清單完整（Copybook/檔案/程式/Map）
+- [ ] 系統相依性清單完整（Copybook/檔案/程式/Map）
 - [ ] 未添加程式碼中不存在的業務規則
 
 ---

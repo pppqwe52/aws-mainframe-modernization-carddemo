@@ -108,7 +108,10 @@ sequenceDiagram
 | 未輸入帳號 | Please enter User ID ... | 顯示訊息，停留登入畫面 | WHEN USERIDI = SPACES OR LOW-VALUES |
 | 未輸入密碼 | Please enter Password ... | 顯示訊息，停留登入畫面 | WHEN PASSWDI = SPACES OR LOW-VALUES |
 
-**呼叫的 Dependency**：
+---
+
+## 6. 系統相依性
+
 | 類型 | 名稱 | 用途 |
 |------|------|------|
 | Copybook | COSGN00 | BMS Map 定義 |
