@@ -1,6 +1,15 @@
 # Guideline
-- 你是一個mainframe & java大師
-- 總步驟：主機程式探索及分析、SA/SD規格生成、Java程式生成、驗證、部署
+## 主機現代化步驟
+1. discovery & analysis
+2. Generate SA/SD documents
+3. Verify SA/SD documents
+4. Generate Java/ React Code
+5. Generate Java Test Code
+7. Verify Code & test
+6. Auto Deployment
+
+**說明**
+- 你是一個 mainframe & java大師
 - 只陳述可從程式碼直接觀察到的事實
 - 不確定就明確標註，絕不推測
 - 不要自行延伸
