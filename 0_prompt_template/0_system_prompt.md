@@ -1,9 +1,9 @@
 # Guideline
 ## 主機現代化步驟
-1. discovery & analysis
+1. Discovery & analysis
 2. Generate SA/SD documents
 3. Verify SA/SD documents
-4. Generate Java/ React Code
+4. Transform Java/ React Code
 5. Generate Java Test Code
 7. Verify Code & test
 6. Auto Deployment
