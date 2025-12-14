@@ -1,10 +1,10 @@
 ---
 **修正記錄**
-- 修正日期：2025-12-11
-- 修正項目數：1項
-  - 遺漏補充：0項
+- 修正日期：2025-12-14
+- 修正項目數：11項
+  - 遺漏補充：8項
   - 幻覺刪除：0項
-  - 不一致更新：1項
+  - 不一致更新：3項
 - 驗證報告：/3_verify_sa_sd/01-CM00-verification-report.md
 ---
 
@@ -21,11 +21,13 @@
 
 **功能存在原因**：
 - 根據程式開頭註解：提供一般使用者的主選單功能 (Main Menu for the Regular users)
+- 作為使用者登入後的主要導航介面
 
 **要解決的問題**：
 - 根據使用者權限顯示可用的功能選項
 - 提供統一的功能導航入口
 - 控制使用者存取權限，區分一般使用者與管理員功能
+- 動態建立選單選項清單並處理使用者選擇
 
 ---
 
@@ -41,6 +43,11 @@
 | FR-006 | 處理 PF3 鍵返回登入畫面 | WHEN DFHPF3 |
 | FR-007 | 動態建立選單選項清單 | BUILD-MENU-OPTIONS |
 | FR-008 | 檢查選配程式是否安裝 | EXEC CICS INQUIRE PROGRAM |
+| FR-009 | 處理 COMMAREA 長度檢查 | IF EIBCALEN = 0 |
+| FR-010 | 填入標題與時間資訊 | POPULATE-HEADER-INFO |
+| FR-011 | 處理選項輸入前置作業 | PERFORM VARYING WS-IDX... INSPECT WS-OPTION-X |
+| FR-012 | 動態組合錯誤訊息 | STRING ... DELIMITED BY ... INTO WS-MESSAGE |
+| FR-013 | 程式結束返回CICS | EXEC CICS RETURN TRANSID (WS-TRANID) |
 
 ---
 
@@ -59,48 +66,63 @@
    - 其他鍵 → 顯示錯誤訊息
 4. 驗證選項輸入：
    - 檢查數值有效性
-   - 檢查選項範圍 (1-11)
+   - 檢查選項範圍
    - 檢查使用者權限
-5. 執行選項功能：
-   - 檢查程式是否安裝 (針對 COPAUS0C)
-   - 轉向對應程式或顯示訊息
+5. 程式轉向處理：
+   - 檢查目標程式是否安裝
+   - 執行 XCTL 轉向
 
 **循序圖**：
 ```mermaid
 sequenceDiagram
-    participant U as 使用者
-    participant P as COMEN01C
-    participant M as 選單選項資料
-    participant T as 目標程式
+    participant User as 使用者
+    participant COMEN01C as CM00主選單
+    participant CICS as CICS系統
+    participant TargetPgm as 目標程式
 
-    U->>P: 進入主選單 (CM00)
-    P->>P: 檢查 COMMAREA
-    alt 首次進入
-        P->>M: 讀取選單選項
-        P->>P: 建立選單畫面
-        P-->>U: 顯示主選單
-    else 重新進入
-        P->>P: 接收使用者輸入
-        alt ENTER 鍵
-            P->>P: 驗證選項編號
-            P->>P: 檢查使用者權限
-            alt 權限檢查通過
-                P->>P: 檢查程式是否安裝
-                alt 程式已安裝
-                    P->>T: XCTL 轉向目標程式
-                    T-->>U: 顯示目標功能
-                else 程式未安裝
-                    P-->>U: 顯示「功能未安裝」訊息
+    User->>COMEN01C: 進入主選單
+    
+    alt EIBCALEN = 0
+        COMEN01C->>CICS: XCTL COSGN00C
+        Note over COMEN01C: 返回登入畫面
+    else EIBCALEN > 0
+        alt 首次進入 (NOT CDEMO-PGM-REENTER)
+            COMEN01C->>COMEN01C: SET CDEMO-PGM-REENTER TO TRUE
+            COMEN01C->>COMEN01C: POPULATE-HEADER-INFO
+            COMEN01C->>COMEN01C: BUILD-MENU-OPTIONS
+            COMEN01C->>User: SEND MAP COMEN1A
+        else 重新進入
+            COMEN01C->>User: RECEIVE MAP COMEN1A
+            
+            alt EIBAID = DFHENTER
+                COMEN01C->>COMEN01C: 驗證選項輸入
+                
+                alt 選項無效
+                    COMEN01C->>User: 顯示錯誤訊息
+                else 權限不足
+                    COMEN01C->>User: 顯示權限錯誤
+                else 程式未安裝 (COPAUS0C)
+                    COMEN01C->>CICS: INQUIRE PROGRAM
+                    CICS-->>COMEN01C: RESP = NOTFND
+                    COMEN01C->>User: 顯示未安裝訊息
+                else DUMMY程式
+                    COMEN01C->>User: 顯示即將推出訊息
+                else 正常轉向
+                    COMEN01C->>CICS: XCTL PROGRAM(目標程式)
+                    CICS->>TargetPgm: 轉向執行
                 end
-            else 權限不足
-                P-->>U: 顯示「僅限管理員」訊息
+                
+            else EIBAID = DFHPF3
+                COMEN01C->>CICS: XCTL COSGN00C
+                Note over COMEN01C: 返回登入畫面
+                
+            else 其他按鍵
+                COMEN01C->>User: 顯示無效按鍵錯誤
             end
-        else PF3 鍵
-            P->>P: 返回登入畫面
-        else 其他按鍵
-            P-->>U: 顯示「無效按鍵」訊息
         end
     end
+    
+    COMEN01C->>CICS: RETURN TRANSID(CM00)
 ```
 
 ---
@@ -110,18 +132,43 @@ sequenceDiagram
 **輸入資料**：
 | 欄位名稱 | 資料型態 | 來源 | Copybook | 必填 | 說明 |
 |---------|---------|------|----------|------|------|
-| OPTIONI | PIC X(2) | 畫面 COMEN1A | COMEN01.CPY | Y | 使用者選擇的選項編號 |
-| CARDDEMO-COMMAREA | 結構 | COMMAREA | COCOM01Y.CPY | Y | 程式間通訊區域 |
+| OPTIONI | PIC X(2) | BMS Map | COMEN01 | Y | 使用者選擇的選項編號 |
+| DFHCOMMAREA | PIC X(1-32767) | CICS | - | Y | 程式間通訊區域 |
+| EIBAID | PIC X(1) | CICS | DFHAID | Y | 使用者按鍵識別碼 |
+| EIBCALEN | PIC S9(4) COMP | CICS | - | Y | COMMAREA長度 |
+| EIBRESP | PIC S9(8) COMP | CICS | - | Y | CICS回應碼 |
 
 **輸出資料**：
 | 欄位名稱 | 資料型態 | 目的地 | Copybook | 說明 |
 |---------|---------|--------|----------|------|
-| OPTN001O-OPTN012O | PIC X(40) | 畫面 COMEN1A | COMEN01.CPY | 選單選項顯示 |
-| OPTIONO | PIC X(2) | 畫面 COMEN1A | COMEN01.CPY | 回顯選項編號 |
-| ERRMSGO | PIC X(78) | 畫面 COMEN1A | COMEN01.CPY | 錯誤訊息 |
-| TITLE01O, TITLE02O | PIC X(40) | 畫面 COMEN1A | COMEN01.CPY | 畫面標題 |
-| CURDATEO | PIC X(8) | 畫面 COMEN1A | COMEN01.CPY | 目前日期 |
-| CURTIMEO | PIC X(8) | 畫面 COMEN1A | COMEN01.CPY | 目前時間 |
+| TRNNAMEO | PIC X(4) | BMS Map | COMEN01 | 交易代碼顯示 |
+| TITLE01O | PIC X(40) | BMS Map | COMEN01 | 主標題顯示 |
+| TITLE02O | PIC X(40) | BMS Map | COMEN01 | 副標題顯示 |
+| PGMNAMEO | PIC X(8) | BMS Map | COMEN01 | 程式名稱顯示 |
+| CURDATEO | PIC X(8) | BMS Map | COMEN01 | 當前日期顯示 |
+| CURTIMEO | PIC X(8) | BMS Map | COMEN01 | 當前時間顯示 |
+| OPTN001O-OPTN012O | PIC X(40) | BMS Map | COMEN01 | 選單選項1-12顯示 |
+| OPTIONO | PIC X(2) | BMS Map | COMEN01 | 使用者輸入選項回顯 |
+| ERRMSGO | PIC X(78) | BMS Map | COMEN01 | 錯誤訊息顯示 |
+
+**工作變數**：
+| 變數名稱 | 資料型態 | 初始值 | 用途說明 |
+|---------|---------|--------|----------|
+| WS-PGMNAME | PIC X(8) | 'COMEN01C' | 程式名稱識別 |
+| WS-TRANID | PIC X(4) | 'CM00' | 交易代碼識別 |
+| WS-MESSAGE | PIC X(80) | SPACES | 訊息暫存區 |
+| WS-ERR-FLG | PIC X(1) | 'N' | 錯誤旗標 (Y/N) |
+| WS-RESP-CD | PIC S9(9) COMP | ZEROS | CICS 回應碼 |
+| WS-REAS-CD | PIC S9(9) COMP | ZEROS | CICS 原因碼 |
+| WS-OPTION-X | PIC X(2) | - | 選項字元格式 |
+| WS-OPTION | PIC 9(2) | 0 | 選項數值格式 |
+| WS-IDX | PIC S9(4) COMP | ZEROS | 迴圈索引 |
+| WS-MENU-OPT-TXT | PIC X(40) | SPACES | 選單選項文字暫存 |
+
+**檔案記錄結構**：
+| 檔案名稱 | 記錄結構 | 存取方式 | 用途說明 |
+|---------|---------|----------|----------|
+| 無 | - | - | 此程式不直接存取檔案 |
 
 ---
 
@@ -129,20 +176,21 @@ sequenceDiagram
 
 **邊界條件**：
 | 條件編號 | 條件描述 | 程式碼位置 |
-|---------|---------|-----------|
-| BC-001 | 選項編號必須為數值 | IF WS-OPTION IS NOT NUMERIC |
-| BC-002 | 選項編號範圍 1-11 | IF WS-OPTION > CDEMO-MENU-OPT-COUNT OR WS-OPTION = ZEROS |
-| BC-003 | 一般使用者不可存取管理員功能 | IF CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE(WS-OPTION) = 'A' |
-| BC-004 | 選單選項最多 11 個 | CDEMO-MENU-OPT-COUNT PIC 9(02) VALUE 11 |
+|---------|---------|----------|
+| BC-001 | 選項編號必須為數值 | PROCESS-ENTER-KEY: IF WS-OPTION IS NOT NUMERIC |
+| BC-002 | 選項編號不可超過最大選項數 | PROCESS-ENTER-KEY: WS-OPTION > CDEMO-MENU-OPT-COUNT |
+| BC-003 | 選項編號不可為零 | PROCESS-ENTER-KEY: WS-OPTION = ZEROS |
+| BC-004 | 一般使用者不可存取管理員功能 | PROCESS-ENTER-KEY: CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE = 'A' |
+| BC-005 | COMMAREA 長度必須大於零 | MAIN-PARA: IF EIBCALEN = 0 |
 
 **錯誤處理**：
 | 錯誤情況 | 錯誤訊息 | 處理方式 | 程式碼位置 |
-|---------|---------|---------|-----------|
-| 無效選項編號 | Please enter a valid option number... | 顯示訊息，停留選單畫面 | WS-MESSAGE |
-| 權限不足 | No access - Admin Only option... | 顯示訊息，停留選單畫面 | WS-MESSAGE |
-| 無效按鍵 | Invalid Key | 顯示訊息，停留選單畫面 | CCDA-MSG-INVALID-KEY |
-| 程式未安裝 | This option [功能名稱] is not installed... | 顯示訊息，停留選單畫面 | STRING INTO WS-MESSAGE |
-| 功能開發中 | This option [功能名稱] is coming soon ... | 顯示訊息，停留選單畫面 | DUMMY 程式名稱判斷 |
+|---------|---------|----------|----------|
+| 無效選項編號 | 'Please enter a valid option number...' | 顯示錯誤訊息，停留畫面 | PROCESS-ENTER-KEY |
+| 權限不足 | 'No access - Admin Only option... ' | 顯示錯誤訊息，停留畫面 | PROCESS-ENTER-KEY |
+| 無效按鍵 | CCDA-MSG-INVALID-KEY | 顯示錯誤訊息，停留畫面 | MAIN-PARA: WHEN OTHER |
+| 程式未安裝 | 'This option ' + 選項名稱 + ' is not installed...' | 顯示錯誤訊息，停留畫面 | PROCESS-ENTER-KEY: EIBRESP ≠ NORMAL |
+| 功能即將推出 | 'This option ' + 選項名稱 + ' is coming soon ...' | 顯示訊息，停留畫面 | PROCESS-ENTER-KEY: DUMMY程式 |
 
 ---
 
@@ -150,57 +198,32 @@ sequenceDiagram
 
 | 類型 | 名稱 | 用途 |
 |------|------|------|
-| Copybook | COMEN01.CPY | BMS Map 定義 |
-| Copybook | COMEN02Y.CPY | 選單選項資料結構 |
-| Copybook | COCOM01Y.CPY | COMMAREA 結構 |
-| Copybook | CSDAT01Y.CPY | 日期時間處理 |
-| Copybook | COTTL01Y.CPY | 畫面標題定義 |
-| Copybook | CSMSG01Y.CPY | 訊息定義 |
-| Copybook | CSUSR01Y.CPY | 使用者資料結構 |
-| Copybook | DFHAID.CPY | CICS AID 鍵定義 |
-| Copybook | DFHBMSCA.CPY | BMS 屬性定義 |
-| BMS Map | COMEN1A | 主選單畫面 |
-| 程式 | COSGN00C | 登入程式 (XCTL 目標) |
-| 程式 | COACTVWC | 帳戶查詢 (XCTL 目標) |
-| 程式 | COACTUPC | 帳戶更新 (XCTL 目標) |
-| 程式 | COCRDLIC | 信用卡清單 (XCTL 目標) |
-| 程式 | COCRDSLC | 信用卡查詢 (XCTL 目標) |
-| 程式 | COCRDUPC | 信用卡更新 (XCTL 目標) |
-| 程式 | COTRN00C | 交易清單 (XCTL 目標) |
-| 程式 | COTRN01C | 交易查詢 (XCTL 目標) |
-| 程式 | COTRN02C | 交易新增 (XCTL 目標) |
-| 程式 | CORPT00C | 交易報表 (XCTL 目標) |
-| 程式 | COBIL00C | 帳單付款 (XCTL 目標) |
-| 程式 | COPAUS0C | 待授權交易查詢 (XCTL 目標，選配) |
+| Copybook | COMEN01 | BMS Map 定義 |
+| Copybook | COCOM01Y | COMMAREA 結構定義 |
+| Copybook | COMEN02Y | 選單選項資料定義 |
+| Copybook | COTTL01Y | 標題資訊定義 |
+| Copybook | CSDAT01Y | 日期時間處理 |
+| Copybook | CSMSG01Y | 共用訊息定義 |
+| Copybook | CSUSR01Y | 使用者安全檔案記錄結構 |
+| Copybook | DFHAID | CICS AID 鍵定義 |
+| Copybook | DFHBMSCA | BMS 屬性定義 |
+| 程式 | COSGN00C | 登入畫面 (XCTL 目標) |
+| 程式 | COACTVWC | 帳戶查詢 (選項1 XCTL 目標) |
+| 程式 | COACTUPC | 帳戶更新 (選項2 XCTL 目標) |
+| 程式 | COCRDLIC | 信用卡清單 (選項3 XCTL 目標) |
+| 程式 | COCRDSLC | 信用卡查詢 (選項4 XCTL 目標) |
+| 程式 | COCRDUPC | 信用卡更新 (選項5 XCTL 目標) |
+| 程式 | COTRN00C | 交易清單 (選項6 XCTL 目標) |
+| 程式 | COTRN01C | 交易查詢 (選項7 XCTL 目標) |
+| 程式 | COTRN02C | 交易新增 (選項8 XCTL 目標) |
+| 程式 | CORPT00C | 交易報表 (選項9 XCTL 目標) |
+| 程式 | COBIL00C | 帳單付款 (選項10 XCTL 目標) |
+| 程式 | COPAUS0C | 待授權查詢 (選項11 XCTL 目標) |
+| 程式 | DUMMY | 即將推出功能的預留程式名稱 |
 
 ---
 
-##### 7. 選單選項配置
-
-根據 COMEN02Y.CPY 定義的選單選項：
-
-| 選項編號 | 功能名稱 | 對應程式 | 使用者類型 | 說明 |
-|---------|---------|---------|-----------|------|
-| 1 | Account View | COACTVWC | U | 帳戶查詢 |
-| 2 | Account Update | COACTUPC | U | 帳戶更新 |
-| 3 | Credit Card List | COCRDLIC | U | 信用卡清單 |
-| 4 | Credit Card View | COCRDSLC | U | 信用卡查詢 |
-| 5 | Credit Card Update | COCRDUPC | U | 信用卡更新 |
-| 6 | Transaction List | COTRN00C | U | 交易清單 |
-| 7 | Transaction View | COTRN01C | U | 交易查詢 |
-| 8 | Transaction Add | COTRN02C | U | 交易新增 |
-| 9 | Transaction Reports | CORPT00C | U | 交易報表 |
-| 10 | Bill Payment | COBIL00C | U | 帳單付款 |
-| 11 | Pending Authorization View | COPAUS0C | U | 待授權交易查詢 (選配功能) |
-
-**說明**：
-- 所有選項均標示為 'U' (一般使用者)，表示此選單專為一般使用者設計
-- 選項 11 (COPAUS0C) 為選配功能，程式會檢查是否已安裝
-- 程式名稱以 'DUMMY' 開頭的選項會顯示「功能開發中」訊息
-
----
-
-**文件產生日期**: 2025-12-11  
-**最後更新日期**: 2025-12-11  
+**文件產生日期**: 2025-12-14  
+**最後更新日期**: 2025-12-14  
 **分析基準**: CardDemo v1.0.0  
-**資料來源**: COMEN01C.cbl, COMEN02Y.cpy, COMEN01.cpy, COCOM01Y.cpy
+**資料來源**: 程式檔案清單（COMEN01C.cbl, COMEN01.CPY, COMEN02Y.cpy 等）

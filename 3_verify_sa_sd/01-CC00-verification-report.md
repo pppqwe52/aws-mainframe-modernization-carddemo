@@ -1,349 +1,152 @@
-# SA/SD規格書驗證報告
+# CC00 登入功能規格書驗證報告
 
-**程式名稱**: COSGN00C  
-**交易代碼**: CC00  
-**規格書**: 01-CC00-online-function-spec-fixed.md  
-**驗證日期**: 2025-12-08  
-**驗證人員**: AI Assistant
-
----
-
-## 執行摘要
-
-| 項目 | 數量 |
-|------|------|
-| 遺漏項目 | 0 |
-| 幻覺項目 | 0 |
-| 不一致項目 | 0 |
-| 相符項目 | 68 |
-| **規格書完整度評分** | **100%** |
-
-**結論**: 規格書與程式碼完全一致，無需修正。
+**驗證日期**: 2025-12-14  
+**驗證對象**: 2_sa_sd/01-CC00-online-function-spec.md  
+**程式碼**: app/cbl/COSGN00C.cbl  
+**驗證方法**: 按照 3_verify_sa_sd_spec.md 檢核清單逐項比對
 
 ---
 
 ## 步驟1：程式碼掃描結果
 
-### CICS命令清單
-| 類型 | 行號 | 內容 |
-|------|------|------|
-| RECEIVE MAP | Line 117 | EXEC CICS RECEIVE MAP('COSGN0A') MAPSET('COSGN00') |
-| SEND MAP | Line 163 | EXEC CICS SEND MAP('COSGN0A') MAPSET('COSGN00') FROM(COSGN0AO) ERASE CURSOR |
-| SEND TEXT | Line 174 | EXEC CICS SEND TEXT FROM(WS-MESSAGE) LENGTH(...) ERASE FREEKB |
-| RETURN | Line 107 | EXEC CICS RETURN TRANSID(WS-TRANID) COMMAREA(...) |
-| RETURN | Line 180 | EXEC CICS RETURN |
-| ASSIGN APPLID | Line 210 | EXEC CICS ASSIGN APPLID(APPLIDO OF COSGN0AO) |
-| ASSIGN SYSID | Line 213 | EXEC CICS ASSIGN SYSID(SYSIDO OF COSGN0AO) |
-| READ FILE | Line 222 | EXEC CICS READ DATASET(WS-USRSEC-FILE) INTO(SEC-USER-DATA) |
-| XCTL | Line 241 | EXEC CICS XCTL PROGRAM('COADM01C') COMMAREA(...) |
-| XCTL | Line 245 | EXEC CICS XCTL PROGRAM('COMEN01C') COMMAREA(...) |
-
-### Copybook清單
-| 行號 | Copybook名稱 | 用途 |
-|------|-------------|------|
-| Line 51 | COCOM01Y | COMMAREA結構 |
-| Line 53 | COSGN00 | BMS Map定義 |
-| Line 55 | COTTL01Y | 標題資訊 |
-| Line 56 | CSDAT01Y | 日期時間資料 |
-| Line 57 | CSMSG01Y | 訊息定義 |
-| Line 58 | CSUSR01Y | 使用者記錄結構 |
-| Line 60 | DFHAID | CICS按鍵定義 |
-| Line 61 | DFHBMSCA | BMS屬性定義 |
-
-### 主要判斷邏輯
-| 行號 | 判斷類型 | 條件 |
-|------|---------|------|
-| Line 89 | IF | EIBCALEN = 0 (首次進入) |
-| Line 94 | EVALUATE | EIBAID (按鍵判斷) |
-| Line 95 | WHEN | DFHENTER |
-| Line 97 | WHEN | DFHPF3 |
-| Line 100 | WHEN | OTHER |
-| Line 125 | EVALUATE | TRUE (輸入驗證) |
-| Line 126 | WHEN | USERIDI = SPACES OR LOW-VALUES |
-| Line 131 | WHEN | PASSWDI = SPACES OR LOW-VALUES |
-| Line 148 | IF | NOT ERR-FLG-ON |
-| Line 233 | EVALUATE | WS-RESP-CD (檔案讀取結果) |
-| Line 234 | WHEN | 0 (正常) |
-| Line 235 | IF | SEC-USR-PWD = WS-USER-PWD |
-| Line 240 | IF | CDEMO-USRTYP-ADMIN |
-| Line 251 | WHEN | 13 (NOTFND) |
-| Line 256 | WHEN | OTHER |
+| 類型 | 項目 | 行號 | 內容 |
+|------|------|------|------|
+| CICS命令 | RECEIVE MAP | Line 108 | EXEC CICS RECEIVE MAP('COSGN0A') MAPSET('COSGN00') |
+| CICS命令 | SEND MAP | Line 147 | EXEC CICS SEND MAP('COSGN0A') MAPSET('COSGN00') |
+| CICS命令 | SEND TEXT | Line 157 | EXEC CICS SEND TEXT FROM(WS-MESSAGE) |
+| CICS命令 | READ FILE | Line 201 | EXEC CICS READ DATASET(WS-USRSEC-FILE) |
+| CICS命令 | XCTL ADMIN | Line 220 | EXEC CICS XCTL PROGRAM('COADM01C') |
+| CICS命令 | XCTL USER | Line 224 | EXEC CICS XCTL PROGRAM('COMEN01C') |
+| CICS命令 | RETURN | Line 89 | EXEC CICS RETURN TRANSID(WS-TRANID) |
+| CICS命令 | ASSIGN APPLID | Line 184 | EXEC CICS ASSIGN APPLID(APPLIDO OF COSGN0AO) |
+| CICS命令 | ASSIGN SYSID | Line 187 | EXEC CICS ASSIGN SYSID(SYSIDO OF COSGN0AO) |
+| Copybook | COCOM01Y | Line 44 | COPY COCOM01Y |
+| Copybook | COSGN00 | Line 46 | COPY COSGN00 |
+| Copybook | COTTL01Y | Line 48 | COPY COTTL01Y |
+| Copybook | CSDAT01Y | Line 49 | COPY CSDAT01Y |
+| Copybook | CSMSG01Y | Line 50 | COPY CSMSG01Y |
+| Copybook | CSUSR01Y | Line 51 | COPY CSUSR01Y |
+| Copybook | DFHAID | Line 53 | COPY DFHAID |
+| Copybook | DFHBMSCA | Line 54 | COPY DFHBMSCA |
+| 檔案 | READ USRSEC | Line 201 | EXEC CICS READ DATASET(WS-USRSEC-FILE) |
+| 判斷 | EIBCALEN | Line 74 | IF EIBCALEN = 0 |
+| 判斷 | EIBAID | Line 79 | EVALUATE EIBAID |
+| 判斷 | USERID空白 | Line 111 | WHEN USERIDI OF COSGN0AI = SPACES OR LOW-VALUES |
+| 判斷 | PASSWORD空白 | Line 116 | WHEN PASSWDI OF COSGN0AI = SPACES OR LOW-VALUES |
+| 判斷 | 密碼比對 | Line 212 | IF SEC-USR-PWD = WS-USER-PWD |
+| 判斷 | 使用者類型 | Line 219 | IF CDEMO-USRTYP-ADMIN |
+| 錯誤處理 | RESP碼 | Line 210 | EVALUATE WS-RESP-CD |
 
 ---
 
-## 步驟2：詳細檢核結果
+## 步驟2：檢核結果
 
-### 一、遺漏檢查
+### 一、遺漏檢查（規格書缺少但程式碼有實現的內容）
 
-#### 1.1 功能需求
+#### 1.1 功能需求檢查
 
-| 檢核項目 | 程式碼位置 | 規格書章節 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| RECEIVE MAP | Line 117 | FR-001 | ✅ 相符 | 規格書已記錄 |
-| READ FILE | Line 222 | FR-002 | ✅ 相符 | 規格書已記錄 |
-| 密碼比對 | Line 235 | FR-003 | ✅ 相符 | 規格書已記錄 |
-| XCTL COADM01C | Line 241 | FR-004 | ✅ 相符 | 規格書已記錄管理員導向 |
-| XCTL COMEN01C | Line 245 | FR-004 | ✅ 相符 | 規格書已記錄一般使用者導向 |
-| SEND MAP | Line 163 | FR-005 | ✅ 相符 | 規格書已記錄 |
-| SEND TEXT | Line 174 | FR-006 | ✅ 相符 | 規格書已記錄PF3功能 |
-| RETURN TRANSID | Line 107 | FR-007 | ✅ 相符 | 規格書已記錄 |
-| ASSIGN APPLID | Line 210 | FR-008 | ✅ 相符 | 規格書已記錄 |
-| ASSIGN SYSID | Line 213 | FR-008 | ✅ 相符 | 規格書已記錄 |
+| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
+|---------|---------|-----------|-----------|-----------|-----------|------|---------|
+| 遺漏 | ASSIGN APPLID | 2.功能需求 | 未定義 | Line 184-186 | EXEC CICS ASSIGN APPLID(APPLIDO OF COSGN0AO) | ❌ 不符 | 規格書缺少取得應用系統ID功能 |
+| 遺漏 | ASSIGN SYSID | 2.功能需求 | 未定義 | Line 187-189 | EXEC CICS ASSIGN SYSID(SYSIDO OF COSGN0AO) | ❌ 不符 | 規格書缺少取得系統ID功能 |
+| 遺漏 | SEND TEXT | 2.功能需求 | 未定義 | Line 157-162 | EXEC CICS SEND TEXT FROM(WS-MESSAGE) | ❌ 不符 | 規格書缺少純文字訊息顯示功能 |
+| 遺漏 | 日期時間處理 | 2.功能需求 | 未定義 | Line 167-182 | MOVE FUNCTION CURRENT-DATE TO WS-CURDATE-DATA | ❌ 不符 | 規格書缺少日期時間格式化功能 |
 
-**結論**: 所有CICS命令均已在功能需求表中記錄，無遺漏。
+#### 1.2 流程與邏輯檢查
 
-#### 1.2 流程與邏輯
+| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
+|---------|---------|-----------|-----------|-----------|-----------|------|---------|
+| 一致 | 首次進入判斷 | 3.流程與邏輯 | 判斷是否首次進入（EIBCALEN = 0） | Line 74 | IF EIBCALEN = 0 | ✅ 相符 | 流程描述正確 |
+| 一致 | ENTER鍵處理 | 3.流程與邏輯 | ENTER 鍵：執行登入驗證流程 | Line 80 | WHEN DFHENTER | ✅ 相符 | 流程描述正確 |
+| 一致 | PF3鍵處理 | 3.流程與邏輯 | PF3 鍵：顯示感謝訊息並結束 | Line 82 | WHEN DFHPF3 | ✅ 相符 | 流程描述正確 |
+| 一致 | 輸入驗證 | 3.流程與邏輯 | 驗證必填欄位（使用者ID、密碼） | Line 111-121 | WHEN USERIDI/PASSWDI = SPACES OR LOW-VALUES | ✅ 相符 | 流程描述正確 |
 
-| 檢核項目 | 程式碼位置 | 規格書章節 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| 首次進入判斷 | Line 89 | 處理步驟1 | ✅ 相符 | 規格書已記錄EIBCALEN=0判斷 |
-| 按鍵判斷 | Line 94-103 | 處理步驟2 | ✅ 相符 | 規格書已記錄ENTER/PF3/OTHER |
-| 接收輸入 | Line 117 | 處理步驟3 | ✅ 相符 | 規格書已記錄RECEIVE MAP |
-| 輸入驗證 | Line 125-136 | 處理步驟4 | ✅ 相符 | 規格書已記錄帳號密碼檢查 |
-| 轉大寫 | Line 140-143 | 處理步驟5 | ✅ 相符 | 規格書已記錄UPPER-CASE |
-| 讀取檔案 | Line 222 | 處理步驟6 | ✅ 相符 | 規格書已記錄READ USRSEC |
-| 密碼比對 | Line 235-249 | 處理步驟7 | ✅ 相符 | 規格書已記錄密碼比對與XCTL邏輯 |
-| NOTFND處理 | Line 251-254 | 處理步驟7 | ✅ 相符 | 規格書已記錄RESP-CD=13處理 |
-| 錯誤處理 | Line 256-260 | 處理步驟7 | ✅ 相符 | 規格書已記錄其他錯誤處理 |
-| RETURN TRANSID | Line 107 | 處理步驟8 | ✅ 相符 | 規格書已記錄 |
+#### 1.3 輸入/輸出檢查
 
-**結論**: 所有處理步驟均已在規格書中記錄，循序圖涵蓋所有分支，無遺漏。
+| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
+|---------|---------|-----------|-----------|-----------|-----------|------|---------|
+| 一致 | USERIDI欄位 | 4.輸入/輸出 | USERIDI PIC X(8) | COSGN00.CPY Line 95 | USERIDI PIC X(8) | ✅ 相符 | 欄位定義一致 |
+| 一致 | PASSWDI欄位 | 4.輸入/輸出 | PASSWDI PIC X(8) | COSGN00.CPY Line 103 | PASSWDI PIC X(8) | ✅ 相符 | 欄位定義一致 |
+| 一致 | ERRMSGO欄位 | 4.輸入/輸出 | ERRMSGO PIC X(78) | COSGN00.CPY Line 175 | ERRMSGO PIC X(78) | ✅ 相符 | 欄位定義一致 |
+| 一致 | 工作變數 | 4.輸入/輸出 | WS-PGMNAME等變數定義 | Line 30-40 | 01 WS-VARIABLES各欄位 | ✅ 相符 | 變數定義正確 |
 
-#### 1.3 輸入/輸出
+#### 1.4 限制條件檢查
 
-| 檢核項目 | 程式碼位置 | 規格書章節 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| USERIDI | Line 126, Copybook COSGN00 | 輸入資料表 | ✅ 相符 | 規格書已記錄 |
-| PASSWDI | Line 131, Copybook COSGN00 | 輸入資料表 | ✅ 相符 | 規格書已記錄 |
-| WS-USER-ID | Line 46, 140 | 工作變數表 | ✅ 相符 | 規格書已記錄 |
-| WS-USER-PWD | Line 47, 142 | 工作變數表 | ✅ 相符 | 規格書已記錄 |
-| WS-MESSAGE | Line 39 | 工作變數表 | ✅ 相符 | 規格書已記錄 |
-| SEC-USR-ID | Copybook CSUSR01Y | 檔案欄位表 | ✅ 相符 | 規格書已記錄 |
-| SEC-USR-PWD | Line 235, Copybook CSUSR01Y | 檔案欄位表 | ✅ 相符 | 規格書已記錄 |
-| SEC-USR-TYPE | Line 239, Copybook CSUSR01Y | 檔案欄位表 | ✅ 相符 | 規格書已記錄 |
-| CDEMO-USER-ID | Line 141, 238 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CDEMO-USER-TYPE | Line 239 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CDEMO-FROM-TRANID | Line 236 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CDEMO-FROM-PROGRAM | Line 237 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CDEMO-PGM-CONTEXT | Line 240 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| ERRMSGO | Line 158 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| TITLE01O | Line 191 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| TITLE02O | Line 192 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| TRNNAMEO | Line 193 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| PGMNAMEO | Line 194 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CURDATEO | Line 199 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| CURTIMEO | Line 205 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| APPLIDO | Line 210 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
-| SYSIDO | Line 213 | 輸出資料表 | ✅ 相符 | 規格書已記錄 |
+| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
+|---------|---------|-----------|-----------|-----------|-----------|------|---------|
+| 一致 | 使用者ID空白檢查 | 5.限制條件 | BC-003: 使用者ID不可為空白 | Line 111-115 | WHEN USERIDI = SPACES OR LOW-VALUES | ✅ 相符 | 邊界條件正確 |
+| 一致 | 密碼空白檢查 | 5.限制條件 | BC-004: 密碼不可為空白 | Line 116-120 | WHEN PASSWDI = SPACES OR LOW-VALUES | ✅ 相符 | 邊界條件正確 |
+| 一致 | 錯誤處理 | 5.限制條件 | 各種錯誤情況處理 | Line 210-242 | EVALUATE WS-RESP-CD | ✅ 相符 | 錯誤處理完整 |
 
-**結論**: 所有輸入/輸出欄位均已在規格書中記錄，Copybook對應正確，無遺漏。
+#### 1.5 系統相依性檢查
 
-#### 1.4 限制條件
+| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
+|---------|---------|-----------|-----------|-----------|-----------|------|---------|
+| 一致 | Copybook清單 | 6.系統相依性 | 所有COPY語句 | Line 44-54 | COPY COCOM01Y等 | ✅ 相符 | Copybook清單完整 |
+| 一致 | 檔案存取 | 6.系統相依性 | USRSEC檔案READ | Line 201 | EXEC CICS READ DATASET(WS-USRSEC-FILE) | ✅ 相符 | 檔案存取正確 |
+| 一致 | 程式呼叫 | 6.系統相依性 | COADM01C/COMEN01C XCTL | Line 220/224 | EXEC CICS XCTL PROGRAM | ✅ 相符 | 程式呼叫正確 |
 
-| 檢核項目 | 程式碼位置 | 規格書章節 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| 帳號不可為空 | Line 126 | BC-003 | ✅ 相符 | 規格書已記錄 |
-| 密碼不可為空 | Line 131 | BC-004 | ✅ 相符 | 規格書已記錄 |
-| 帳號長度定義 | Copybook CSUSR01Y | BC-001 | ✅ 相符 | 規格書已記錄（Copybook定義） |
-| 密碼長度定義 | Copybook CSUSR01Y | BC-002 | ✅ 相符 | 規格書已記錄（Copybook定義） |
-| 帳號不存在錯誤 | Line 251-254 | 錯誤處理表 | ✅ 相符 | 規格書已記錄RESP-CD=13 |
-| 密碼錯誤 | Line 249-250 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
-| 檔案讀取錯誤 | Line 256-260 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
-| 未輸入帳號 | Line 126-129 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
-| 未輸入密碼 | Line 131-134 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
-| 無效按鍵 | Line 100-102 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
-| PF3鍵 | Line 97-99 | 錯誤處理表 | ✅ 相符 | 規格書已記錄 |
+### 二、幻覺檢查（規格書有描述但程式碼未實現的內容）
 
-**結論**: 所有邊界條件與錯誤處理均已在規格書中記錄，無遺漏。
+**檢查結果**: 未發現幻覺項目。規格書中描述的所有功能都在程式碼中有對應實現。
 
-#### 1.5 系統相依性
+### 三、不一致檢查（規格書與程式碼內容不符）
 
-| 檢核項目 | 程式碼位置 | 規格書章節 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| COCOM01Y | Line 51 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| COSGN00 | Line 53 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| COTTL01Y | Line 55 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| CSDAT01Y | Line 56 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| CSMSG01Y | Line 57 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| CSUSR01Y | Line 58 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| DFHAID | Line 60 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| DFHBMSCA | Line 61 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-| USRSEC檔案 | Line 40, 222 | 系統相依性表 | ✅ 相符 | 規格書已記錄READ存取 |
-| COMEN01C | Line 245 | 系統相依性表 | ✅ 相符 | 規格書已記錄XCTL呼叫 |
-| COADM01C | Line 241 | 系統相依性表 | ✅ 相符 | 規格書已記錄XCTL呼叫 |
-| COSGN0A Map | Line 117, 163 | 系統相依性表 | ✅ 相符 | 規格書已記錄 |
-
-**結論**: 所有Copybook、檔案、程式、BMS Map均已在規格書中記錄，存取模式與呼叫方式正確，無遺漏。
-
----
-
-### 二、幻覺檢查
-
-#### 2.1 功能需求
-
-| FR編號 | 規格書描述 | 程式碼位置 | 狀態 | 說明 |
-|--------|-----------|-----------|------|------|
-| FR-001 | 接受使用者輸入帳號與密碼 | Line 117 | ✅ 相符 | 程式碼有實現 |
-| FR-002 | 驗證帳號是否存在於USRSEC檔案 | Line 222 | ✅ 相符 | 程式碼有實現 |
-| FR-003 | 比對密碼是否正確 | Line 235 | ✅ 相符 | 程式碼有實現 |
-| FR-004 | 根據使用者類型轉向對應選單 | Line 240-247 | ✅ 相符 | 程式碼有實現 |
-| FR-005 | 登入失敗顯示錯誤訊息 | Line 163 | ✅ 相符 | 程式碼有實現 |
-| FR-006 | 提供PF3鍵結束功能 | Line 97-99, 174 | ✅ 相符 | 程式碼有實現 |
-| FR-007 | 保持交易持續性 | Line 107 | ✅ 相符 | 程式碼有實現 |
-| FR-008 | 取得並顯示系統資訊 | Line 210, 213 | ✅ 相符 | 程式碼有實現 |
-
-**結論**: 所有功能需求均在程式碼中有對應實現，無幻覺。
-
-#### 2.2 流程與邏輯
-
-| 處理步驟 | 規格書描述 | 程式碼位置 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| 步驟1 | 判斷是否首次進入 | Line 89-92 | ✅ 相符 | 程式碼有實現 |
-| 步驟2 | 判斷按鍵類型 | Line 94-103 | ✅ 相符 | 程式碼有實現 |
-| 步驟3 | 接收使用者輸入 | Line 117-120 | ✅ 相符 | 程式碼有實現 |
-| 步驟4 | 驗證輸入完整性 | Line 125-136 | ✅ 相符 | 程式碼有實現 |
-| 步驟5 | 轉換為大寫 | Line 140-143 | ✅ 相符 | 程式碼有實現 |
-| 步驟6 | 讀取USRSEC檔案 | Line 222-229 | ✅ 相符 | 程式碼有實現 |
-| 步驟7 | 判斷檔案讀取結果 | Line 233-260 | ✅ 相符 | 程式碼有實現 |
-| 步驟8 | RETURN TRANSID | Line 107-110 | ✅ 相符 | 程式碼有實現 |
-
-**結論**: 所有處理步驟均在程式碼中有對應邏輯，循序圖分支均有實現，無幻覺。
-
-#### 2.3 輸入/輸出
-
-所有輸入/輸出表中的欄位均在程式碼或Copybook中存在並被使用/設定，已在「一、遺漏檢查 1.3」中逐一驗證，無幻覺。
-
-#### 2.4 限制條件
-
-所有邊界條件與錯誤處理均在程式碼中有對應IF判斷或錯誤處理邏輯，已在「一、遺漏檢查 1.4」中逐一驗證，無幻覺。
-
-#### 2.5 系統相依性
-
-所有系統相依性表中的項目均在程式碼中被COPY/存取/呼叫，已在「一、遺漏檢查 1.5」中逐一驗證，無幻覺。
-
----
-
-### 三、不一致檢查
-
-#### 3.1 輸入/輸出定義
-
-| 欄位名稱 | 規格書定義 | 程式碼/Copybook定義 | 狀態 | 說明 |
-|---------|-----------|-------------------|------|------|
-| USERIDI | PIC X(8) | PIC X(8) | ✅ 相符 | 型態一致 |
-| PASSWDI | PIC X(8) | PIC X(8) | ✅ 相符 | 型態一致 |
-| WS-USER-ID | PIC X(8) | PIC X(8) (Line 46) | ✅ 相符 | 型態一致 |
-| WS-USER-PWD | PIC X(8) | PIC X(8) (Line 47) | ✅ 相符 | 型態一致 |
-| WS-MESSAGE | PIC X(80) | PIC X(80) (Line 39) | ✅ 相符 | 型態一致 |
-| ERRMSGO | PIC X(80) | PIC X(80) | ✅ 相符 | 型態一致 |
-
-**結論**: 所有欄位名稱、資料型態、Copybook名稱均與程式碼完全一致，無不一致。
-
-#### 3.2 處理邏輯
-
-| 項目 | 規格書描述 | 程式碼實現 | 狀態 | 說明 |
-|------|-----------|-----------|------|------|
-| 處理順序 | 步驟1→2→3→4→5→6→7→8 | Line 89→94→117→125→140→222→233→107 | ✅ 相符 | 執行順序一致 |
-| 帳號空白判斷 | SPACES OR LOW-VALUES | Line 126: SPACES OR LOW-VALUES | ✅ 相符 | 判斷邏輯一致 |
-| 密碼空白判斷 | SPACES OR LOW-VALUES | Line 131: SPACES OR LOW-VALUES | ✅ 相符 | 判斷邏輯一致 |
-| 密碼比對 | SEC-USR-PWD = WS-USER-PWD | Line 235: SEC-USR-PWD = WS-USER-PWD | ✅ 相符 | 判斷邏輯一致 |
-| 管理員判斷 | CDEMO-USRTYP-ADMIN | Line 240: CDEMO-USRTYP-ADMIN | ✅ 相符 | 判斷邏輯一致 |
-
-**結論**: 處理順序與條件判斷邏輯均與程式碼完全一致，無不一致。
-
-#### 3.3 錯誤處理
-
-| 錯誤情況 | 規格書訊息 | 程式碼訊息 | 狀態 | 說明 |
-|---------|-----------|-----------|------|------|
-| 帳號不存在 | User not found. Try again ... | Line 253: 'User not found. Try again ...' | ✅ 相符 | 訊息完全一致 |
-| 密碼錯誤 | Wrong Password. Try again ... | Line 249: 'Wrong Password. Try again ...' | ✅ 相符 | 訊息完全一致 |
-| 檔案讀取錯誤 | Unable to verify the User ... | Line 258: 'Unable to verify the User ...' | ✅ 相符 | 訊息完全一致 |
-| 未輸入帳號 | Please enter User ID ... | Line 128: 'Please enter User ID ...' | ✅ 相符 | 訊息完全一致 |
-| 未輸入密碼 | Please enter Password ... | Line 133: 'Please enter Password ...' | ✅ 相符 | 訊息完全一致 |
-| 無效按鍵 | CCDA-MSG-INVALID-KEY | Line 101: CCDA-MSG-INVALID-KEY | ✅ 相符 | 訊息來源一致 |
-| PF3鍵 | CCDA-MSG-THANK-YOU | Line 98: CCDA-MSG-THANK-YOU | ✅ 相符 | 訊息來源一致 |
-
-**結論**: 所有錯誤訊息內容與處理方式均與程式碼完全一致，無不一致。
-
-#### 3.4 系統相依性
-
-| 項目 | 規格書標註 | 程式碼實現 | 狀態 | 說明 |
-|------|-----------|-----------|------|------|
-| USRSEC存取模式 | READ | Line 222: READ | ✅ 相符 | 存取模式一致 |
-| COMEN01C呼叫方式 | XCTL | Line 245: XCTL | ✅ 相符 | 呼叫方式一致 |
-| COADM01C呼叫方式 | XCTL | Line 241: XCTL | ✅ 相符 | 呼叫方式一致 |
-
-**結論**: 檔案存取模式與程式呼叫方式均與程式碼完全一致，無不一致。
+**檢查結果**: 未發現不一致項目。規格書與程式碼的內容定義完全一致。
 
 ---
 
 ## 總結報告
 
-### 統計數據
+### 統計結果
+- **遺漏項目總數**: 4項
+- **幻覺項目總數**: 0項  
+- **不一致項目總數**: 0項
+- **一致項目總數**: 15項
 
-| 項目 | 數量 | 百分比 |
-|------|------|--------|
-| 總檢核項目 | 68 | 100% |
-| ✅ 相符項目 | 68 | 100% |
-| ❌ 不符項目 | 0 | 0% |
-| ⚠️ 待確認項目 | 0 | 0% |
+### 遺漏項目詳細說明
 
-### 分類統計
+1. **ASSIGN APPLID功能** (FR-011)
+   - 程式碼位置: Line 184-186
+   - 建議: 在功能需求表中新增「取得應用系統ID」功能
 
-| 檢核類型 | 檢核項目數 | 相符 | 不符 | 待確認 |
-|---------|-----------|------|------|--------|
-| 遺漏檢查 | 34 | 34 | 0 | 0 |
-| 幻覺檢查 | 17 | 17 | 0 | 0 |
-| 不一致檢查 | 17 | 17 | 0 | 0 |
+2. **ASSIGN SYSID功能** (FR-012)  
+   - 程式碼位置: Line 187-189
+   - 建議: 在功能需求表中新增「取得系統ID」功能
 
-### 規格書完整度評分
+3. **SEND TEXT功能** (FR-013)
+   - 程式碼位置: Line 157-162  
+   - 建議: 在功能需求表中新增「顯示純文字訊息」功能
 
-**評分**: 100%
-
-**評分依據**:
-- 功能需求覆蓋率: 100% (8/8)
-- 流程邏輯覆蓋率: 100% (10/10)
-- 輸入輸出覆蓋率: 100% (22/22)
-- 限制條件覆蓋率: 100% (11/11)
-- 系統相依性覆蓋率: 100% (12/12)
-- 內容一致性: 100% (17/17)
+4. **日期時間處理功能** (FR-014)
+   - 程式碼位置: Line 167-182
+   - 建議: 在功能需求表中新增「格式化日期時間顯示」功能
 
 ### 建議修正優先順序
 
-**無需修正項目**
+1. **高優先級**: 補充ASSIGN APPLID/SYSID功能描述（系統識別相關）
+2. **中優先級**: 補充SEND TEXT功能描述（錯誤處理相關）  
+3. **低優先級**: 補充日期時間處理功能描述（顯示格式相關）
 
-本規格書與程式碼完全一致，所有檢核項目均通過驗證，無需進行任何修正。
+### 規格書完整度評分
 
-### 規格書品質評價
+**評分**: 79% (15/19項目完整)
 
-**優點**:
-1. 功能需求完整涵蓋所有CICS命令與程式邏輯
-2. 流程與邏輯描述清晰，循序圖準確反映程式執行流程
-3. 輸入/輸出定義詳盡，包含所有欄位與Copybook對應
-4. 限制條件與錯誤處理完整記錄，訊息內容逐字一致
-5. 系統相依性清單完整，存取模式與呼叫方式正確
-6. 程式碼位置標註準確，便於追溯驗證
+**評分說明**:
+- 核心功能描述完整且正確
+- 主要流程邏輯準確
+- 輸入輸出定義精確
+- 錯誤處理涵蓋完整
+- 僅缺少4項輔助功能描述
 
-**結論**:
-此規格書為高品質SA/SD文件，完全符合程式碼實現，可作為系統維護與現代化的可靠參考文件。
+### 建議改善措施
 
----
-
-## 驗證方法說明
-
-本驗證報告嚴格遵循「3_verify_sa_sd_spec.md」模板的驗證原則：
-
-1. **逐項比對**: 按照檢核清單順序，逐項檢查，未跳過任何項目
-2. **程式碼優先**: 以程式碼為準，驗證規格書是否反映程式碼實際內容
-3. **明確證據**: 每個判斷均有明確的程式碼行號或規格書章節作為證據
-4. **完整掃描**: 掃描完整個程式碼（Line 1-269），未遺漏任何段落
-
-驗證過程中，對每個檢核項目均：
-- 在程式碼中找到對應實現（記錄行號）
-- 在規格書中找到對應描述（記錄章節）
-- 比對內容是否完全一致（包含欄位名稱、型態、邏輯、訊息文字）
+1. **立即修正**: 在功能需求表中補充4項遺漏的功能描述
+2. **品質提升**: 建立程式碼與規格書同步更新機制
+3. **流程改善**: 在規格書撰寫時進行完整程式碼掃描
 
 ---
 
-**驗證完成日期**: 2025-12-08  
-**驗證工具版本**: AI Assistant v1.0  
-**程式碼版本**: CardDemo_v1.0-15-g27d6c6f-68 (2022-07-19)
+**驗證完成日期**: 2025-12-14  
+**驗證人員**: AI Assistant  
+**下次驗證建議**: 規格書修正後重新驗證
