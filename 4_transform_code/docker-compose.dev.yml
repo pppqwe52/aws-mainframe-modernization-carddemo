@@ -1,0 +1,109 @@
+# CardDemo Development Docker Compose Configuration
+# This file extends docker-compose.yml with development-specific settings
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  postgres:
+    environment:
+      # Development database settings
+      POSTGRES_DB: carddemo_dev
+      POSTGRES_USER: carddemo_dev
+      POSTGRES_PASSWORD: dev123
+    ports:
+      # Expose database port for local development tools
+      - "5432:5432"
+    volumes:
+      # Mount local SQL scripts for development
+      - ./backend/src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: builder  # Use builder stage for faster rebuilds
+    environment:
+      # Development profile
+      SPRING_PROFILES_ACTIVE: dev
+      
+      # Database connection
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/carddemo_dev
+      SPRING_DATASOURCE_USERNAME: carddemo_dev
+      SPRING_DATASOURCE_PASSWORD: dev123
+      
+      # JWT secret for development
+      JWT_SECRET: dev-secret-key-not-for-production
+      
+      # Enable debug logging
+      LOGGING_LEVEL_ROOT: DEBUG
+      LOGGING_LEVEL_COM_CARDDEMO: DEBUG
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB: DEBUG
+      
+      # JVM debug options
+      JAVA_OPTS: -Xms256m -Xmx512m -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      # Expose debug port
+      - "5005:5005"
+    volumes:
+      # Mount source code for hot reload (if using Spring DevTools)
+      - ./backend/src:/app/src:ro
+      - ./backend/target:/app/target
+    # Remove resource limits for development
+    deploy:
+      resources:
+        limits:
+          cpus: '4.0'
+          memory: 4G
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: builder  # Use builder stage for development
+      args:
+        - NODE_ENV=development
+    environment:
+      - NODE_ENV=development
+      - VITE_API_BASE_URL=http://localhost:8080/api
+    volumes:
+      # Mount source code for hot reload
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+      - ./frontend/index.html:/app/index.html:ro
+      - ./frontend/vite.config.ts:/app/vite.config.ts:ro
+      - ./frontend/tsconfig.json:/app/tsconfig.json:ro
+    command: npm run dev -- --host 0.0.0.0
+    ports:
+      - "5173:5173"  # Vite dev server
+    # Remove resource limits for development
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+
+  # Optional: pgAdmin for database management
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: carddemo-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@carddemo.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    networks:
+      - carddemo-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  # Optional: Mailhog for email testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: carddemo-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - carddemo-network
+    restart: unless-stopped

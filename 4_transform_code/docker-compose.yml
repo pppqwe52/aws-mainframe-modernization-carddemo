@@ -1,0 +1,158 @@
+# CardDemo Modernization - Docker Compose Configuration
+# This file orchestrates all services for the CardDemo application
+# Requirements: 9.3 - Docker Compose orchestration for development and production
+
+services:
+  # PostgreSQL Database Service
+  # Corresponds to VSAM files in original COBOL system
+  postgres:
+    image: postgres:15-alpine
+    container_name: carddemo-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carddemo}
+      POSTGRES_USER: ${POSTGRES_USER:-carddemo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-carddemo123}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Optional: Mount initialization scripts
+      # - ./backend/src/main/resources/db/init:/docker-entrypoint-initdb.d
+    networks:
+      - carddemo-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-carddemo} -d ${POSTGRES_DB:-carddemo}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # Backend Service (Spring Boot)
+  # Corresponds to COBOL programs (COSGN00C, COMEN01C, etc.)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        - MAVEN_OPTS=-Xmx1024m
+    image: carddemo-backend:latest
+    container_name: carddemo-backend
+    environment:
+      # Spring Profile
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      
+      # Database Configuration
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-carddemo}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-carddemo}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-carddemo123}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-carddemo}
+      DATABASE_USERNAME: ${POSTGRES_USER:-carddemo}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-carddemo123}
+      
+      # JWT Configuration
+      JWT_SECRET: ${JWT_SECRET:-carddemo-production-secret-key-change-this-in-production}
+      
+      # JVM Options
+      JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200}
+      
+      # Server Configuration
+      SERVER_PORT: 8080
+      
+      # Logging
+      LOGGING_LEVEL_ROOT: ${LOGGING_LEVEL_ROOT:-INFO}
+      LOGGING_LEVEL_COM_CARDDEMO: ${LOGGING_LEVEL_COM_CARDDEMO:-INFO}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - carddemo-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    volumes:
+      - backend_logs:/var/log/carddemo
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+
+  # Frontend Service (React + Nginx)
+  # Corresponds to BMS maps (COSGN0A, COMEN1A, etc.)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NODE_ENV=production
+        - VITE_API_BASE_URL=${VITE_API_BASE_URL:-/api}
+    image: carddemo-frontend:latest
+    container_name: carddemo-frontend
+    environment:
+      - NGINX_HOST=${NGINX_HOST:-localhost}
+      - NGINX_PORT=80
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+      - "${FRONTEND_HTTPS_PORT:-443}:443"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - carddemo-network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+# Network Configuration
+# Isolated bridge network for service communication
+networks:
+  carddemo-network:
+    driver: bridge
+    name: carddemo-network
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+# Volume Configuration
+# Persistent storage for database and logs
+volumes:
+  postgres_data:
+    name: carddemo-postgres-data
+    driver: local
+  backend_logs:
+    name: carddemo-backend-logs
+    driver: local
