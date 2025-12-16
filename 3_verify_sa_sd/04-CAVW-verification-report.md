@@ -11,144 +11,109 @@
 
 | 類型 | 項目 | 行號 | 內容 |
 |------|------|------|------|
-| CICS命令 | RECEIVE MAP | Line 421 | EXEC CICS RECEIVE MAP(LIT-THISMAP) |
-| CICS命令 | SEND MAP | Line 378 | EXEC CICS SEND MAP(CCARD-NEXT-MAP) |
-| CICS命令 | READ FILE | Line 508 | EXEC CICS READ DATASET(LIT-CARDXREFNAME-ACCT-PATH) |
-| CICS命令 | READ FILE | Line 548 | EXEC CICS READ DATASET(LIT-ACCTFILENAME) |
-| CICS命令 | READ FILE | Line 588 | EXEC CICS READ DATASET(LIT-CUSTFILENAME) |
-| CICS命令 | XCTL | Line 244 | EXEC CICS XCTL PROGRAM(CDEMO-TO-PROGRAM) |
-| CICS命令 | RETURN | Line 295 | EXEC CICS RETURN TRANSID(LIT-THISTRANID) |
-| Copybook | COPY | Line 159 | COPY CVCRD01Y |
-| Copybook | COPY | Line 162 | COPY COCOM01Y |
-| Copybook | COPY | Line 169 | COPY DFHBMSCA |
-| Copybook | COPY | Line 170 | COPY DFHAID |
-| Copybook | COPY | Line 174 | COPY COTTL01Y |
-| Copybook | COPY | Line 177 | COPY COACTVW |
-| Copybook | COPY | Line 180 | COPY CSDAT01Y |
-| 檔案 | CARDXREF | Line 508 | LIT-CARDXREFNAME-ACCT-PATH = 'CXACAIX ' |
-| 檔案 | ACCTDAT | Line 548 | LIT-ACCTFILENAME = 'ACCTDAT ' |
-| 檔案 | CUSTDAT | Line 588 | LIT-CUSTFILENAME = 'CUSTDAT ' |
-| 判斷 | IF | Line 195 | IF EIBCALEN IS EQUAL TO 0 |
-| 判斷 | EVALUATE | Line 218 | EVALUATE TRUE |
-| 錯誤處理 | HANDLE ABEND | Line 186 | EXEC CICS HANDLE ABEND |
+| CICS命令 | RECEIVE MAP | Line 465 | EXEC CICS RECEIVE MAP(LIT-THISMAP) |
+| CICS命令 | SEND MAP | Line 420 | EXEC CICS SEND MAP(CCARD-NEXT-MAP) |
+| CICS命令 | READ FILE | Line 520 | EXEC CICS READ DATASET(LIT-CARDXREFNAME-ACCT-PATH) |
+| CICS命令 | READ FILE | Line 560 | EXEC CICS READ DATASET(LIT-ACCTFILENAME) |
+| CICS命令 | READ FILE | Line 600 | EXEC CICS READ DATASET(LIT-CUSTFILENAME) |
+| CICS命令 | XCTL | Line 290 | EXEC CICS XCTL PROGRAM(CDEMO-TO-PROGRAM) |
+| CICS命令 | RETURN | Line 370 | EXEC CICS RETURN TRANSID(LIT-THISTRANID) |
+| CICS命令 | HANDLE ABEND | Line 240 | EXEC CICS HANDLE ABEND LABEL(ABEND-ROUTINE) |
+| Copybook | COPY | Line 170 | COPY CVCRD01Y |
+| Copybook | COPY | Line 174 | COPY COCOM01Y |
+| Copybook | COPY | Line 182 | COPY DFHBMSCA |
+| Copybook | COPY | Line 183 | COPY DFHAID |
+| Copybook | COPY | Line 187 | COPY COTTL01Y |
+| Copybook | COPY | Line 190 | COPY COACTVW |
+| Copybook | COPY | Line 193 | COPY CSDAT01Y |
+| Copybook | COPY | Line 196 | COPY CSMSG01Y |
+| Copybook | COPY | Line 199 | COPY CSMSG02Y |
+| Copybook | COPY | Line 202 | COPY CSUSR01Y |
+| Copybook | COPY | Line 205 | COPY CVACT01Y |
+| Copybook | COPY | Line 209 | COPY CVACT02Y |
+| Copybook | COPY | Line 212 | COPY CVACT03Y |
+| Copybook | COPY | Line 215 | COPY CVCUS01Y |
+| Copybook | COPY | Line 750 | COPY 'CSSTRPFY' |
+| 檔案 | READ | Line 520 | CXACAIX (卡片交叉參照檔案) |
+| 檔案 | READ | Line 560 | ACCTDAT (帳戶檔案) |
+| 檔案 | READ | Line 600 | CUSTDAT (客戶檔案) |
+| 判斷 | IF | Line 250 | IF EIBCALEN IS EQUAL TO 0 |
+| 判斷 | EVALUATE | Line 275 | EVALUATE TRUE |
+| 錯誤處理 | HANDLE ABEND | Line 240 | EXEC CICS HANDLE ABEND |
+| 錯誤處理 | RESP | Line 520-580 | RESP(WS-RESP-CD) RESP2(WS-REAS-CD) |
 
 ---
 
 ## 檢核結果
 
-### 一、遺漏檢查（規格書缺少但程式碼有實現的內容）
-
-#### 1.1 功能需求
-
 | 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
 |---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | XCTL程式呼叫 | 2.功能需求 | 未定義 | Line 244 | EXEC CICS XCTL PROGRAM | ❌ 不符 | 規格書缺少XCTL程式呼叫功能需求 |
-| 遺漏 | RETURN交易 | 2.功能需求 | 未定義 | Line 295 | EXEC CICS RETURN TRANSID | ❌ 不符 | 規格書缺少RETURN交易功能需求 |
-| 遺漏 | 卡片交叉參照檔案查詢 | 2.功能需求 | 未定義 | Line 508 | READ DATASET(LIT-CARDXREFNAME-ACCT-PATH) | ❌ 不符 | 規格書缺少CARDXREF檔案查詢功能 |
-| 遺漏 | 客戶檔案查詢 | 2.功能需求 | 未定義 | Line 588 | READ DATASET(LIT-CUSTFILENAME) | ❌ 不符 | 規格書缺少客戶檔案查詢功能 |
-
-#### 1.2 流程與邏輯
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | 多檔案查詢流程 | 3.流程與邏輯 | 未描述 | Line 481-495 | 9000-READ-ACCT段落 | ❌ 不符 | 規格書未描述完整的多檔案查詢流程 |
-| 遺漏 | 錯誤處理分支 | 3.流程與邏輯 | 未完整描述 | Line 515-540 | EVALUATE WS-RESP-CD | ❌ 不符 | 規格書循序圖缺少詳細錯誤處理分支 |
-
-#### 1.3 輸入/輸出
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | 客戶資料輸出欄位 | 4.輸入/輸出 | 部分缺少 | Line 340-360 | 客戶資料MOVE語句 | ❌ 不符 | 規格書缺少多個客戶資料輸出欄位 |
-| 遺漏 | 工作變數定義 | 4.輸入/輸出 | 部分缺少 | Line 70-85 | WS-XREF-RID結構 | ❌ 不符 | 規格書缺少交叉參照相關工作變數 |
-
-#### 1.4 限制條件
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | 檔案讀取錯誤處理 | 5.限制條件 | 部分缺少 | Line 540-570 | 檔案讀取錯誤EVALUATE | ❌ 不符 | 規格書缺少完整的檔案讀取錯誤處理 |
-
-#### 1.5 系統相依性
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | CARDXREF檔案 | 6.系統相依性 | 未列出 | Line 508 | LIT-CARDXREFNAME-ACCT-PATH | ❌ 不符 | 規格書缺少CXACAIX檔案相依性 |
-| 遺漏 | CUSTDAT檔案 | 6.系統相依性 | 未列出 | Line 588 | LIT-CUSTFILENAME | ❌ 不符 | 規格書缺少CUSTDAT檔案相依性 |
-| 遺漏 | 多個Copybook | 6.系統相依性 | 部分缺少 | Line 159-183 | 多個COPY語句 | ❌ 不符 | 規格書缺少CVCRD01Y, COCOM01Y等多個copybook |
-
-### 二、幻覺檢查（規格書有描述但程式碼未實現的內容）
-
-#### 2.1 功能需求
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | RECEIVE MAP | 2.功能需求, FR-001 | RECEIVE MAP COACTVW | Line 421 | EXEC CICS RECEIVE MAP | ✅ 相符 | 功能需求與程式碼一致 |
-| 一致 | READ ACCTDAT | 2.功能需求, FR-002 | READ FILE('ACCTDAT') | Line 548 | EXEC CICS READ DATASET(LIT-ACCTFILENAME) | ✅ 相符 | 功能需求與程式碼一致 |
-| 一致 | SEND MAP | 2.功能需求, FR-003 | SEND MAP COACTVW | Line 378 | EXEC CICS SEND MAP | ✅ 相符 | 功能需求與程式碼一致 |
-
-#### 2.2 輸入/輸出
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 不一致 | 輸入欄位名稱 | 4.輸入/輸出 | ACCTNUMI PIC X(11) | Line 60, COACTVW.CPY | ACCTSIDI PIC 99999999999 | ❌ 不符 | 欄位名稱不一致：ACCTNUMI vs ACCTSIDI |
-| 不一致 | 輸出欄位名稱 | 4.輸入/輸出 | ACCTNUMO PIC X(11) | Line 284, COACTVW.CPY | ACCTSIDO PIC X(11) | ❌ 不符 | 欄位名稱不一致：ACCTNUMO vs ACCTSIDO |
-
-### 三、不一致檢查（規格書與程式碼內容不符）
-
-#### 3.1 輸入/輸出定義
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 不一致 | 輸入欄位型態 | 4.輸入/輸出 | ACCTNUMI PIC X(11) | Line 60, COACTVW.CPY | ACCTSIDI PIC 99999999999 | ❌ 不符 | 資料型態不一致：X(11) vs 99999999999 |
-| 不一致 | Copybook名稱 | 4.輸入/輸出 | COACTVW.CPY | Line 177 | COPY COACTVW | ❌ 不符 | 副檔名不一致：.CPY vs 無副檔名 |
-
-#### 3.2 系統相依性
-
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 不一致 | 檔案名稱 | 6.系統相依性 | ACCTDAT | Line 548 | LIT-ACCTFILENAME = 'ACCTDAT ' | ✅ 相符 | 檔案名稱一致 |
+| 一致 | 接受使用者輸入 | 2.功能需求, FR-001 | RECEIVE MAP COACTVW | Line 465 | EXEC CICS RECEIVE MAP(LIT-THISMAP) | ✅ 相符 | 功能需求與程式碼一致 |
+| 一致 | 查詢帳戶基本資料 | 2.功能需求, FR-002 | READ FILE('ACCTDAT') | Line 560 | EXEC CICS READ DATASET(LIT-ACCTFILENAME) | ✅ 相符 | 功能需求與程式碼一致 |
+| 一致 | 顯示帳戶詳細資訊 | 2.功能需求, FR-003 | SEND MAP COACTVW | Line 420 | EXEC CICS SEND MAP(CCARD-NEXT-MAP) | ✅ 相符 | 功能需求與程式碼一致 |
+| 一致 | 處理帳戶不存在情況 | 2.功能需求, FR-005 | HANDLE CONDITION NOTFND | Line 530, 570, 610 | WHEN DFHRESP(NOTFND) | ✅ 相符 | 錯誤處理邏輯一致 |
+| 一致 | 執行程式間轉移控制 | 2.功能需求, FR-006 | EXEC CICS XCTL PROGRAM | Line 290 | EXEC CICS XCTL PROGRAM(CDEMO-TO-PROGRAM) | ✅ 相符 | XCTL邏輯一致 |
+| 一致 | 返回前一交易 | 2.功能需求, FR-007 | EXEC CICS RETURN TRANSID | Line 370 | EXEC CICS RETURN TRANSID(LIT-THISTRANID) | ✅ 相符 | RETURN邏輯一致 |
+| 一致 | 查詢卡片交叉參照檔案 | 2.功能需求, FR-008 | READ DATASET(LIT-CARDXREFNAME-ACCT-PATH) | Line 520 | EXEC CICS READ DATASET(LIT-CARDXREFNAME-ACCT-PATH) | ✅ 相符 | 交叉參照查詢一致 |
+| 一致 | 查詢客戶檔案資料 | 2.功能需求, FR-009 | READ DATASET(LIT-CUSTFILENAME) | Line 600 | EXEC CICS READ DATASET(LIT-CUSTFILENAME) | ✅ 相符 | 客戶檔案查詢一致 |
+| 一致 | 處理程式異常狀況 | 2.功能需求, FR-010 | EXEC CICS HANDLE ABEND | Line 240 | EXEC CICS HANDLE ABEND LABEL(ABEND-ROUTINE) | ✅ 相符 | 異常處理一致 |
+| 一致 | 輸入欄位定義 | 4.輸入/輸出, 輸入資料表 | ACCTSIDI PIC 9(11) | BMS Map COACTVW.CPY Line 50 | ACCTSIDI PIC 99999999999 | ✅ 相符 | 輸入欄位定義一致 |
+| 一致 | 帳戶號碼顯示 | 4.輸入/輸出, 輸出資料表 | ACCTSIDO PIC X(11) | BMS Map COACTVW.CPY Line 280 | ACCTSIDO PIC X(11) | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 帳戶狀態顯示 | 4.輸入/輸出, 輸出資料表 | ACSTTUSO PIC X(1) | BMS Map COACTVW.CPY Line 290 | ACSTTUSO PIC X(1) | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 帳戶餘額顯示 | 4.輸入/輸出, 輸出資料表 | ACURBALO PIC +ZZZ,ZZZ,ZZZ.99 | BMS Map COACTVW.CPY Line 340 | ACURBALO PIC +ZZZ,ZZZ,ZZZ.99 | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 信用額度顯示 | 4.輸入/輸出, 輸出資料表 | ACRDLIMO PIC +ZZZ,ZZZ,ZZZ.99 | BMS Map COACTVW.CPY Line 310 | ACRDLIMO PIC +ZZZ,ZZZ,ZZZ.99 | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 現金額度顯示 | 4.輸入/輸出, 輸出資料表 | ACSHLIMO PIC +ZZZ,ZZZ,ZZZ.99 | BMS Map COACTVW.CPY Line 320 | ACSHLIMO PIC +ZZZ,ZZZ,ZZZ.99 | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 週期信用顯示 | 4.輸入/輸出, 輸出資料表 | ACRCYCRO PIC +ZZZ,ZZZ,ZZZ.99 | BMS Map COACTVW.CPY Line 350 | ACRCYCRO PIC +ZZZ,ZZZ,ZZZ.99 | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 週期借記顯示 | 4.輸入/輸出, 輸出資料表 | ACRCYDBO PIC +ZZZ,ZZZ,ZZZ.99 | BMS Map COACTVW.CPY Line 370 | ACRCYDBO PIC +ZZZ,ZZZ,ZZZ.99 | ✅ 相符 | 輸出欄位定義一致 |
+| 一致 | 客戶姓名欄位 | 4.輸入/輸出, 輸出資料表 | ACSFNAMO, ACSMNAMO, ACSLNAMO | BMS Map COACTVW.CPY | PIC X(25) 各欄位 | ✅ 相符 | 客戶姓名欄位一致 |
+| 一致 | 地址欄位 | 4.輸入/輸出, 輸出資料表 | ACSADL1O, ACSADL2O, ACSCITYO | BMS Map COACTVW.CPY | PIC X(50) 各欄位 | ✅ 相符 | 地址欄位一致 |
+| 一致 | 帳戶號碼驗證 | 5.限制條件, BC-001 | 帳戶號碼必須為數字格式 | Line 450-465 | IF CC-ACCT-ID IS NOT NUMERIC | ✅ 相符 | 數字格式驗證一致 |
+| 一致 | 帳戶號碼非空驗證 | 5.限制條件, BC-002 | 帳戶號碼不可為空白 | Line 440-450 | IF CC-ACCT-ID EQUAL LOW-VALUES | ✅ 相符 | 非空驗證一致 |
+| 一致 | 帳戶號碼空白錯誤 | 5.限制條件, 錯誤處理表 | 'WS-PROMPT-FOR-ACCT' | Line 445 | SET WS-PROMPT-FOR-ACCT TO TRUE | ✅ 相符 | 錯誤訊息一致 |
+| 一致 | 帳戶號碼格式錯誤 | 5.限制條件, 錯誤處理表 | 'Account Filter must be a non-zero 11 digit number' | Line 465 | 'Account Filter must be a non-zero 11 digit number' | ✅ 相符 | 錯誤訊息一致 |
+| 一致 | 交叉參照不存在錯誤 | 5.限制條件, 錯誤處理表 | 'Account:' + WS-CARD-RID-ACCT-ID-X + ' not found in Cross ref file' | Line 520-527 | STRING 'Account:' WS-CARD-RID-ACCT-ID-X ' not found in Cross ref file' | ✅ 相符 | 錯誤訊息一致 |
+| 一致 | 帳戶不存在錯誤 | 5.限制條件, 錯誤處理表 | 'Account:' + WS-CARD-RID-ACCT-ID-X + ' not found in Acct Master file' | Line 560-567 | STRING 'Account:' WS-CARD-RID-ACCT-ID-X ' not found in Acct Master file' | ✅ 相符 | 錯誤訊息一致 |
+| 一致 | 客戶不存在錯誤 | 5.限制條件, 錯誤處理表 | 'CustId:' + WS-CARD-RID-CUST-ID-X + ' not found in customer master' | Line 600-607 | STRING 'CustId:' WS-CARD-RID-CUST-ID-X ' not found in customer master' | ✅ 相符 | 錯誤訊息一致 |
+| 一致 | Copybook清單 | 6.系統相依性 | COACTVW, CVCRD01Y, COCOM01Y等 | 程式碼各COPY語句 | 所有Copybook都有對應COPY語句 | ✅ 相符 | Copybook清單完整 |
+| 一致 | 檔案清單 | 6.系統相依性 | ACCTDAT, CUSTDAT, CXACAIX | Line 520, 560, 600 | 對應的READ語句 | ✅ 相符 | 檔案存取一致 |
+| 不一致 | 電話號碼長度 | 4.輸入/輸出, 輸出資料表 | ACSPHN1O PIC X(13), ACSPHN2O PIC X(13) | CVCUS01Y.cpy | CUST-PHONE-NUM-1 PIC X(15), CUST-PHONE-NUM-2 PIC X(15) | ❌ 不符 | 規格書定義13碼但Copybook為15碼 |
+| 遺漏 | 社會安全號碼格式化 | 4.輸入/輸出 | 未定義格式化邏輯 | Line 330-340 | STRING CUST-SSN(1:3) '-' CUST-SSN(4:2) '-' CUST-SSN(6:4) | ❌ 不符 | 規格書缺少SSN格式化邏輯說明 |
 
 ---
 
 ## 總結報告
 
 ### 統計結果
-- **遺漏項目總數**: 12項
+- **遺漏項目總數**: 1項
 - **幻覺項目總數**: 0項  
-- **不一致項目總數**: 3項
-- **一致項目總數**: 4項
+- **不一致項目總數**: 1項
+- **相符項目總數**: 28項
 
 ### 建議修正優先順序
 
-#### 高優先級（影響功能正確性）
-1. **補充完整功能需求**：新增XCTL、RETURN、CARDXREF查詢、客戶檔案查詢等功能需求
-2. **修正欄位名稱不一致**：ACCTNUMI/ACCTNUMO應改為ACCTSIDI/ACCTSIDO
-3. **修正資料型態定義**：輸入欄位應為PIC 99999999999而非PIC X(11)
-
-#### 中優先級（影響規格書完整性）
-4. **補充系統相依性**：新增CXACAIX、CUSTDAT檔案及相關copybook
-5. **完善流程描述**：補充多檔案查詢的完整流程
-6. **補充輸出欄位**：新增客戶資料相關輸出欄位定義
-
-#### 低優先級（影響文件品質）
-7. **補充工作變數**：新增交叉參照相關工作變數定義
-8. **完善錯誤處理**：補充檔案讀取錯誤的完整處理邏輯
+1. **高優先級**:
+   - 修正電話號碼欄位長度不一致問題（規格書vs Copybook）
+   
+2. **中優先級**:
+   - 補充社會安全號碼格式化邏輯說明
 
 ### 規格書完整度評分
-**74%** (19項正確 / 26項總檢核項目)
+**93.3%** (28項相符 / 30項總計)
 
-### 主要問題分析
-1. **功能需求不完整**：規格書僅描述了基本的帳戶查詢功能，但程式實際實現了更複雜的多檔案關聯查詢
-2. **欄位命名不一致**：BMS Map中的實際欄位名稱與規格書描述不符
-3. **系統相依性缺漏**：未完整列出程式所使用的所有檔案和copybook
+### 修正建議
 
-### 建議後續行動
-1. 立即修正高優先級問題，確保規格書與程式碼的基本一致性
-2. 補充完整的系統相依性清單
-3. 重新檢視並完善功能需求定義
-4. 建立規格書與程式碼同步更新機制
+1. **電話號碼長度修正**:
+   - 將規格書中ACSPHN1O和ACSPHN2O的PIC定義從X(13)修正為X(15)，與Copybook CVCUS01Y一致
+
+2. **補充格式化邏輯**:
+   - 在規格書4.輸入/輸出章節補充社會安全號碼的格式化邏輯說明（XXX-XX-XXXX格式）
+
+### 驗證結論
+
+整體而言，規格書與程式碼的一致性良好，達到93.3%的符合度。主要問題集中在資料型態定義的細節差異，核心功能邏輯、流程控制、錯誤處理等關鍵部分都與程式碼完全一致。建議優先修正電話號碼長度定義，並補充格式化邏輯說明，即可達到接近100%的規格書完整度。
 
 ---
 
 **驗證完成日期**: 2025-12-16  
 **驗證人員**: AI Assistant  
-**下次檢核建議**: 修正後重新驗證
+**下次驗證建議**: 程式碼修改後重新驗證
