@@ -205,7 +205,7 @@
 
 ### 檔案結構
 - **語言**：繁體中文（程式名稱、技術術語保留英文）
-- **檔案命名**：`{序號}-{功能代號}-{類型}-function-spec.md`
+- **檔案命名**：`{序號 依照目前最大序號遞增}-{功能代號}-{類型}-function-spec.md`
   - 線上交易：`01-CC00-online-function-spec.md`、`02-CC00-online-function-spec.md`
   - 批次作業：`03-CBACT01P-batch-function-spec.md`
 - **輸出位置**：`/2_sa_sd/`
