@@ -16,6 +16,12 @@ services:
       # Mount local SQL scripts for development
       - ./backend/src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
 
+  redis:
+    command: redis-server --appendonly yes --requirepass dev123
+    ports:
+      # Expose Redis port for local development tools
+      - "6379:6379"
+
   backend:
     build:
       context: ./backend
@@ -29,6 +35,11 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/carddemo_dev
       SPRING_DATASOURCE_USERNAME: carddemo_dev
       SPRING_DATASOURCE_PASSWORD: dev123
+      
+      # Redis connection
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: dev123
       
       # JWT secret for development
       JWT_SECRET: dev-secret-key-not-for-production

@@ -1,145 +1,149 @@
 # CardDemo Modernization Project
 
-## Overview
+This project transforms the legacy COBOL/CICS CardDemo mainframe application into a modern cloud-native architecture using Java Spring Boot backend and Vue 3 frontend, deployed on AWS infrastructure.
 
-This project modernizes the CardDemo mainframe application from COBOL/CICS to a modern web architecture using Java Spring Boot (backend) and React (frontend).
-
-## Architecture
+## Architecture Overview
 
 ```
-┌─────────────────┐
-│  React Frontend │ (Port 80)
-│  + Material-UI  │
-└────────┬────────┘
-         │ HTTP/REST
-         ▼
-┌─────────────────┐
-│ Spring Boot API │ (Port 8080)
-│  + JWT Auth     │
-└────────┬────────┘
-         │ JDBC
-         ▼
-┌─────────────────┐
-│   PostgreSQL    │ (Port 5432)
-│    Database     │
-└─────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                         Internet                             │
+└────────────────────────┬────────────────────────────────────┘
+                         │
+                    ┌────▼────┐
+                    │   ALB   │
+                    └────┬────┘
+                         │
+         ┌───────────────┴───────────────┐
+         │                               │
+    ┌────▼────┐                    ┌────▼────┐
+    │Frontend │                    │Backend  │
+    │(Vue 3)  │◄───────────────────┤(Spring) │
+    └─────────┘                    └────┬────┘
+                                        │
+                         ┌──────────────┴──────────────┐
+                         │                             │
+                    ┌────▼────┐                  ┌────▼────┐
+                    │Postgres │                  │  Redis  │
+                    └─────────┘                  └─────────┘
 ```
 
 ## Technology Stack
 
 ### Backend
-- **Java 17** - Programming language
-- **Spring Boot 3.2.x** - Application framework
-- **Spring Security** - Authentication & authorization
-- **Spring Data JPA** - Database access
-- **PostgreSQL 15** - Relational database
-- **JWT** - Token-based authentication
-- **Flyway** - Database migrations
-- **Maven** - Build tool
+- Java 17 LTS
+- Spring Boot 3.2
+- Spring Security 6
+- Spring Data JPA
+- PostgreSQL 15
+- Redis 7
+- JWT Authentication
+- Flyway Migrations
+- Maven
 
 ### Frontend
-- **React 18** - UI framework
-- **TypeScript 5** - Type-safe JavaScript
-- **Material-UI v5** - Component library
-- **Zustand** - State management
-- **React Query** - Server state management
-- **React Router v6** - Routing
-- **Vite** - Build tool
+- Vue 3.4 with Composition API
+- TypeScript 5.x
+- Element Plus UI
+- Tailwind CSS
+- Pinia State Management
+- Vue Router
+- Axios
+- Vite
 
-### DevOps
-- **Docker** - Containerization
-- **Docker Compose** - Local orchestration
-- **Nginx** - Web server & reverse proxy
-- **GitHub Actions** - CI/CD
-
-## Quick Start
-
-### Prerequisites
-
-- Docker 20.10+
-- Docker Compose 2.0+
-- 4GB RAM minimum
-- 10GB disk space
-
-### Start the Application
-
-1. **Clone the repository:**
-   ```bash
-   git clone <repository-url>
-   cd aws-mainframe-modernization-carddemo/4_transform_code
-   ```
-
-2. **Start all services:**
-   ```bash
-   docker-compose up -d
-   ```
-
-3. **Verify deployment:**
-   ```bash
-   ./verify-deployment.sh
-   ```
-
-4. **Access the application:**
-   - Frontend: http://localhost
-   - Backend API: http://localhost:8080/api
-   - API Docs: http://localhost:8080/api/swagger-ui.html
-
-### Test Credentials
-
-- **Admin User:** `ADMIN001` / `PASSWORD`
-- **Regular User:** `USER0001` / `PASSWORD`
+### Infrastructure
+- Docker & Docker Compose
+- AWS ECS
+- AWS RDS (PostgreSQL)
+- AWS ElastiCache (Redis)
+- AWS ALB
+- GitHub Actions CI/CD
 
 ## Project Structure
 
 ```
 4_transform_code/
-├── backend/                 # Spring Boot backend
+├── backend/              # Spring Boot backend service
 │   ├── src/
 │   │   ├── main/
-│   │   │   ├── java/       # Java source code
-│   │   │   └── resources/  # Configuration & migrations
-│   │   └── test/           # Unit & integration tests
-│   ├── Dockerfile          # Backend container image
-│   └── pom.xml            # Maven dependencies
-│
-├── frontend/               # React frontend
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── Dockerfile
+│   └── pom.xml
+├── frontend/             # Vue 3 frontend application
 │   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── pages/         # Page components
-│   │   ├── services/      # API services
-│   │   ├── stores/        # State management
-│   │   ├── hooks/         # Custom hooks
-│   │   ├── types/         # TypeScript types
-│   │   └── theme/         # Design system
-│   ├── Dockerfile         # Frontend container image
-│   ├── nginx.conf         # Nginx configuration
-│   └── package.json       # NPM dependencies
-│
-├── design-system/         # Figma design tokens
-├── docs/                  # Documentation
-│   └── deployment-guide.md
-├── docker-compose.yml     # Service orchestration
-└── verify-deployment.sh   # Deployment verification
+│   │   ├── api/         # API clients
+│   │   ├── components/  # Vue components
+│   │   ├── composables/ # Composition functions
+│   │   ├── router/      # Routing
+│   │   ├── stores/      # State management
+│   │   ├── types/       # TypeScript types
+│   │   ├── utils/       # Utilities
+│   │   └── views/       # Page components
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   └── package.json
+├── docs/                 # Documentation
+├── aws/                  # AWS CloudFormation templates
+├── docker-compose.yml    # Production compose
+├── docker-compose.dev.yml # Development compose
+└── README.md
 ```
 
-## Development
+## Quick Start
 
-### Backend Development
+### Prerequisites
+
+- Docker Desktop or Docker Engine + Docker Compose
+- Node.js >= 18 (for local frontend development)
+- Java 17 (for local backend development)
+- Maven 3.9+ (for local backend development)
+
+### Running with Docker Compose
+
+#### Development Mode
+
+```bash
+# Start all services in development mode
+docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+# Services will be available at:
+# - Frontend: http://localhost:5173
+# - Backend API: http://localhost:8080/api
+# - PostgreSQL: localhost:5432
+# - Redis: localhost:6379
+# - pgAdmin: http://localhost:5050
+```
+
+#### Production Mode
+
+```bash
+# Start all services in production mode
+docker-compose up -d
+
+# Services will be available at:
+# - Application: http://localhost
+# - Backend API: http://localhost:8080/api
+```
+
+### Local Development
+
+#### Backend
 
 ```bash
 cd backend
 
+# Install dependencies and build
+mvn clean install
+
 # Run tests
-./mvnw test
+mvn test
 
-# Run with hot reload
-./mvnw spring-boot:run
-
-# Build JAR
-./mvnw clean package
+# Start application (requires PostgreSQL and Redis running)
+mvn spring-boot:run
 ```
 
-### Frontend Development
+#### Frontend
 
 ```bash
 cd frontend
@@ -147,7 +151,7 @@ cd frontend
 # Install dependencies
 npm install
 
-# Run dev server
+# Start development server
 npm run dev
 
 # Run tests
@@ -157,192 +161,154 @@ npm run test
 npm run build
 ```
 
-## Features Implemented
+## Environment Variables
 
-### Phase 1: Core Authentication & Menu (Current)
+Create a `.env` file in the root directory:
 
-- ✅ User login (CC00 transaction)
-- ✅ Main menu (CM00 transaction)
-- ✅ JWT authentication
-- ✅ Role-based access control
-- ✅ PostgreSQL database
-- ✅ Docker deployment
+```env
+# Database
+POSTGRES_DB=carddemo
+POSTGRES_USER=carddemo
+POSTGRES_PASSWORD=your_secure_password
 
-### Future Phases
+# Redis
+REDIS_PASSWORD=your_redis_password
 
-- Account management
-- Card management
-- Transaction processing
-- Bill payment
-- Reporting
+# Backend
+JWT_SECRET=your_jwt_secret_key
+SPRING_PROFILES_ACTIVE=prod
 
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/signin` - User login
-- `POST /api/auth/signout` - User logout
-
-### Menu
-- `GET /api/menu/options` - Get menu options (requires auth)
-
-### Health & Monitoring
-- `GET /api/actuator/health` - Health check
-- `GET /api/actuator/metrics` - Metrics
-- `GET /api/actuator/prometheus` - Prometheus metrics
-
-## Database Schema
-
-### user_security Table
-```sql
-CREATE TABLE user_security (
-    sec_usr_id VARCHAR(8) PRIMARY KEY,
-    sec_usr_pwd VARCHAR(8) NOT NULL,
-    sec_usr_fname VARCHAR(20),
-    sec_usr_lname VARCHAR(20),
-    sec_usr_type CHAR(1) CHECK (sec_usr_type IN ('A', 'U')),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+# Frontend
+VITE_API_BASE_URL=/api
 ```
+
+## API Documentation
+
+Once the backend is running, API documentation is available at:
+- Swagger UI: http://localhost:8080/api/swagger-ui.html
+- OpenAPI JSON: http://localhost:8080/api/v3/api-docs
 
 ## Testing
 
 ### Backend Tests
+
 ```bash
 cd backend
-
-# Unit tests
-./mvnw test
-
-# Integration tests
-./mvnw verify
-
-# Test coverage
-./mvnw jacoco:report
+mvn test                    # Run all tests
+mvn test -Dtest=ClassName   # Run specific test
+mvn verify                  # Run tests with coverage
 ```
 
 ### Frontend Tests
+
 ```bash
 cd frontend
-
-# Unit tests
-npm run test
-
-# E2E tests
-npm run test:e2e
-
-# Test coverage
-npm run test:coverage
+npm run test                # Run tests once
+npm run test:watch          # Run tests in watch mode
+npm run test:coverage       # Generate coverage report
 ```
+
+## Database Migrations
+
+Database migrations are managed by Flyway and run automatically on application startup.
+
+Migration files are located in: `backend/src/main/resources/db/migration/`
 
 ## Deployment
 
-### Local (Docker Compose)
-```bash
-docker-compose up -d
-./verify-deployment.sh
-```
+### AWS Deployment
 
-### Production (AWS ECS)
-See [Deployment Guide](docs/deployment-guide.md) for detailed instructions.
+See [AWS Deployment Guide](./docs/aws-deployment-guide.md) for detailed instructions.
+
+### Docker Registry
+
+```bash
+# Build and tag images
+docker build -t carddemo-backend:latest ./backend
+docker build -t carddemo-frontend:latest ./frontend
+
+# Push to registry
+docker tag carddemo-backend:latest your-registry/carddemo-backend:latest
+docker push your-registry/carddemo-backend:latest
+
+docker tag carddemo-frontend:latest your-registry/carddemo-frontend:latest
+docker push your-registry/carddemo-frontend:latest
+```
 
 ## Monitoring
 
 ### Health Checks
+
 - Backend: http://localhost:8080/api/actuator/health
 - Frontend: http://localhost/health
-- Database: `docker-compose exec postgres pg_isready`
-
-### Logs
-```bash
-# All services
-docker-compose logs -f
-
-# Specific service
-docker-compose logs -f backend
-docker-compose logs -f frontend
-docker-compose logs -f postgres
-```
 
 ### Metrics
+
+- Prometheus metrics: http://localhost:8080/api/actuator/prometheus
+
+### Logs
+
 ```bash
-# Prometheus metrics
-curl http://localhost:8080/api/actuator/prometheus
-
-# Container stats
-docker stats
-```
-
-## Troubleshooting
-
-### Services won't start
-```bash
-# Check service status
-docker-compose ps
-
 # View logs
-docker-compose logs
+docker-compose logs -f backend
+docker-compose logs -f frontend
 
-# Restart services
-docker-compose restart
+# View specific service logs
+docker logs carddemo-backend
+docker logs carddemo-frontend
 ```
-
-### Database connection issues
-```bash
-# Check PostgreSQL
-docker-compose logs postgres
-
-# Test connection
-docker-compose exec postgres psql -U carddemo -d carddemo
-```
-
-### Port conflicts
-Edit `docker-compose.yml` to change port mappings if 80, 8080, or 5432 are already in use.
 
 ## Security
 
-### Production Checklist
-- [ ] Change JWT_SECRET
-- [ ] Change database password
-- [ ] Enable HTTPS
-- [ ] Configure firewall
-- [ ] Enable audit logging
-- [ ] Set up automated backups
-- [ ] Use secrets management
-- [ ] Enable container scanning
+- JWT-based authentication with httpOnly cookies
+- BCrypt password hashing (strength 12)
+- CORS configuration
+- Rate limiting
+- Input validation
+- XSS protection with DOMPurify
+- Security headers (X-Frame-Options, X-XSS-Protection, etc.)
 
-## Documentation
+## Performance
 
-- [Deployment Guide](docs/deployment-guide.md) - Detailed deployment instructions
-- [API Documentation](http://localhost:8080/api/swagger-ui.html) - Interactive API docs
-- [Requirements](../.kiro/specs/carddemo-modernization/requirements.md) - Functional requirements
-- [Design](../.kiro/specs/carddemo-modernization/design.md) - Technical design
-- [Tasks](../.kiro/specs/carddemo-modernization/tasks.md) - Implementation plan
+- Redis caching for frequently accessed data
+- Database connection pooling
+- Frontend code splitting and lazy loading
+- Static asset caching
+- Gzip compression
+
+## Troubleshooting
+
+### Backend won't start
+
+1. Check PostgreSQL is running: `docker-compose ps postgres`
+2. Check Redis is running: `docker-compose ps redis`
+3. Verify database credentials in environment variables
+4. Check logs: `docker-compose logs backend`
+
+### Frontend won't build
+
+1. Clear node_modules: `rm -rf node_modules && npm install`
+2. Clear Vite cache: `rm -rf node_modules/.vite`
+3. Check Node version: `node --version` (should be >= 18)
+
+### Database connection issues
+
+1. Verify PostgreSQL is healthy: `docker-compose ps`
+2. Check connection string in backend configuration
+3. Ensure database is initialized: `docker-compose logs postgres`
 
 ## Contributing
 
-1. Create a feature branch
-2. Make your changes
-3. Write tests
-4. Run all tests
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests
 5. Submit a pull request
-
-## Support
-
-For issues or questions:
-- Check logs: `docker-compose logs`
-- Review [Deployment Guide](docs/deployment-guide.md)
-- Check [Troubleshooting](#troubleshooting) section
 
 ## License
 
-Copyright © 2025 CardDemo Modernization Team
+Copyright (c) 2024 CardDemo Modernization Project
 
-## Version History
+## Support
 
-- **v1.0.0** (2025-12-14) - Initial release
-  - User authentication (CC00)
-  - Main menu (CM00)
-  - Docker deployment
-  - PostgreSQL database
-  - JWT authentication
+For issues and questions, please open an issue on GitHub.

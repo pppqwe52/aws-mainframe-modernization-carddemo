@@ -31,11 +31,13 @@ Internet → CloudFront (optional) → ALB → ECS Fargate → RDS PostgreSQL
   - CloudWatch Logs
 
 ### Cost Estimate
-- **RDS db.t3.micro**: ~$15/month
-- **ECS Fargate (2 tasks)**: ~$30/month
+- **RDS db.t3.micro (Multi-AZ)**: ~$30/month
+- **ElastiCache Redis (2 nodes)**: ~$25/month
+- **ECS Fargate (4 tasks)**: ~$60/month
 - **ALB**: ~$20/month
+- **NAT Gateway**: ~$35/month
 - **Data transfer**: Variable
-- **Total**: ~$65-100/month
+- **Total**: ~$170-200/month
 
 ## Quick Start
 
@@ -45,19 +47,32 @@ aws configure
 # Enter your AWS Access Key ID, Secret Access Key, and region
 ```
 
-### 2. Deploy to AWS
+### 2. Deploy All Stacks
 ```bash
 cd aws
-./deploy-to-aws.sh
+./deploy-all-stacks.sh
 ```
+
+The script will:
+1. Create ECR repositories
+2. Build and push Docker images
+3. Deploy infrastructure stack (VPC, RDS, Redis)
+4. Deploy ECS stack (cluster, services, ALB)
+5. Deploy auto scaling policies
+6. Deploy CloudWatch monitoring and alarms
 
 The script will prompt for:
 - RDS database password
 - JWT secret key
+- Email address for alarm notifications
 
 ### 3. Verify Deployment
+Check the CloudWatch dashboard and verify services are running:
 ```bash
-./verify-aws-deployment.sh
+aws ecs describe-services \
+  --cluster carddemo-cluster \
+  --services carddemo-backend-service carddemo-frontend-service \
+  --region us-east-1
 ```
 
 ## Manual Deployment Steps
@@ -115,10 +130,12 @@ aws cloudformation deploy \
 
 ## Files Description
 
-- `cloudformation-infrastructure.yml` - VPC, subnets, security groups, RDS
-- `cloudformation-ecs.yml` - ECS cluster, services, ALB, task definitions
-- `deploy-to-aws.sh` - Automated deployment script
-- `verify-aws-deployment.sh` - Deployment verification script
+- `cloudformation-infrastructure.yml` - VPC, subnets, NAT gateway, security groups, RDS PostgreSQL (Multi-AZ), ElastiCache Redis
+- `cloudformation-ecs.yml` - ECS cluster, backend/frontend services, ALB with path-based routing, task definitions
+- `cloudformation-autoscaling.yml` - Auto scaling policies for ECS services (CPU, memory, scheduled scaling)
+- `cloudformation-monitoring.yml` - CloudWatch alarms, SNS topics, monitoring dashboard
+- `deploy-all-stacks.sh` - Automated deployment script for all stacks
+- `cleanup-all-stacks.sh` - Automated cleanup script to delete all resources
 - `README.md` - This file
 
 ## Monitoring
@@ -145,7 +162,19 @@ aws rds describe-db-instances \
 
 ## Scaling
 
-### Scale ECS Service
+### Auto Scaling Configuration
+
+The application automatically scales based on:
+- **CPU Utilization**: Target 70%
+- **Memory Utilization**: Target 80%
+- **Scheduled Scaling**: Scale up during business hours (8 AM), scale down after hours (6 PM)
+
+Backend service scales between 2-10 tasks
+Frontend service scales between 2-10 tasks
+
+### Manual Scaling
+
+Scale ECS Service manually:
 ```bash
 aws ecs update-service \
   --cluster carddemo-cluster \
@@ -154,7 +183,7 @@ aws ecs update-service \
   --region us-east-1
 ```
 
-### Scale RDS Instance
+Scale RDS Instance:
 ```bash
 aws rds modify-db-instance \
   --db-instance-identifier carddemo-postgres \
@@ -162,6 +191,46 @@ aws rds modify-db-instance \
   --apply-immediately \
   --region us-east-1
 ```
+
+## Monitoring and Alarms
+
+### CloudWatch Alarms
+
+The monitoring stack creates alarms for:
+
+**ECS Services:**
+- High CPU utilization (>80%)
+- High memory utilization (>85%)
+- Unhealthy tasks
+
+**Application Load Balancer:**
+- High 5XX error rate (>10/min)
+- High 4XX error rate (>100/5min)
+
+**RDS Database:**
+- High CPU utilization (>80%)
+- Low storage space (<2GB)
+- High database connections (>80)
+
+**ElastiCache Redis:**
+- High CPU utilization (>75%)
+- High memory usage (>90%)
+- High eviction rate (>1000/5min)
+
+All alarms send notifications to the configured SNS topic.
+
+### CloudWatch Dashboard
+
+Access the dashboard at:
+```
+https://console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards:name=carddemo-dashboard
+```
+
+The dashboard shows:
+- ECS service metrics (CPU, memory)
+- ALB metrics (requests, response time)
+- RDS metrics (CPU, connections, storage)
+- Redis metrics (CPU, memory, cache hits/misses)
 
 ## Updating the Application
 
@@ -185,22 +254,18 @@ aws ecs update-service \
 
 ### Delete All Resources
 ```bash
-# Delete ECS stack
-aws cloudformation delete-stack --stack-name carddemo-ecs --region us-east-1
-
-# Wait for deletion
-aws cloudformation wait stack-delete-complete --stack-name carddemo-ecs --region us-east-1
-
-# Delete infrastructure stack
-aws cloudformation delete-stack --stack-name carddemo-infrastructure --region us-east-1
-
-# Wait for deletion
-aws cloudformation wait stack-delete-complete --stack-name carddemo-infrastructure --region us-east-1
-
-# Delete ECR repositories
-aws ecr delete-repository --repository-name carddemo-backend --force --region us-east-1
-aws ecr delete-repository --repository-name carddemo-frontend --force --region us-east-1
+cd aws
+./cleanup-all-stacks.sh
 ```
+
+This will delete all stacks in the correct order:
+1. Monitoring stack
+2. Auto scaling stack
+3. ECS stack
+4. Infrastructure stack
+5. ECR repositories
+
+**Warning:** This operation is irreversible and will delete all data!
 
 ## Troubleshooting
 

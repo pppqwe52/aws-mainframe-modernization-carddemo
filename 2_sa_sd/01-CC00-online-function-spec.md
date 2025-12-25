@@ -13,7 +13,7 @@
 
 # 功能規格書（線上交易）
 
-#### 功能編號: F-008
+#### 功能編號: F-001
 #### 功能名稱: 使用者登入驗證  
 #### 對應程式: COSGN00C
 #### 交易代碼: CC00
@@ -232,8 +232,8 @@ sequenceDiagram
                 end
             end
         end
-    end
-    
+    end   
+     
     User->>COSGN00C: PF3 結束
     COSGN00C->>User: 感謝訊息 (SEND TEXT)
     

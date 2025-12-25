@@ -2,6 +2,7 @@ package com.carddemo.security;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -22,16 +23,16 @@ import java.util.List;
 /**
  * JWT Authentication Filter
  * 
- * Spring Security 過濾器，負責從 HTTP 請求中提取和驗證 JWT Token
- * 對應 COBOL 程式中檢查 COMMAREA 的邏輯
+ * Spring Security filter that extracts and validates JWT tokens from httpOnly cookies
+ * Corresponds to COBOL COMMAREA validation logic
  * 
- * 處理流程：
- * 1. 從 HTTP Authorization Header 提取 JWT Token
- * 2. 驗證 Token 的有效性
- * 3. 從 Token 中提取使用者資訊
- * 4. 設定 Spring Security 的 SecurityContext
+ * Processing flow:
+ * 1. Extract JWT Token from httpOnly cookie
+ * 2. Validate token validity
+ * 3. Extract user information from token
+ * 4. Set up Spring Security SecurityContext
  * 
- * Requirements: 7.1
+ * Requirements: 1.3
  */
 @Slf4j
 @Component
@@ -39,19 +40,21 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
+    
+    private static final String JWT_COOKIE_NAME = "accessToken";
 
     /**
-     * 過濾器主要邏輯
+     * Main filter logic
      * 
-     * 對應 COBOL 程式中的 COMMAREA 檢查邏輯
+     * Corresponds to COMMAREA validation logic in COBOL programs
      * 
-     * @param request HTTP 請求
-     * @param response HTTP 回應
-     * @param filterChain 過濾器鏈
-     * @throws ServletException Servlet 例外
-     * @throws IOException IO 例外
+     * @param request HTTP request
+     * @param response HTTP response
+     * @param filterChain Filter chain
+     * @throws ServletException Servlet exception
+     * @throws IOException IO exception
      * 
-     * Requirement: 7.1
+     * Requirement: 1.3
      */
     @Override
     protected void doFilterInternal(
@@ -60,121 +63,132 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain) throws ServletException, IOException {
         
         try {
-            // 1. 從 HTTP Header 提取 JWT Token
-            String jwt = extractJwtFromRequest(request);
+            // 1. Extract JWT Token from httpOnly cookie
+            String jwt = extractJwtFromCookie(request);
             
-            // 2. 驗證 Token 並設定認證資訊
-            if (StringUtils.hasText(jwt) && jwtTokenProvider.validateToken(jwt)) {
-                // 從 Token 提取使用者資訊
-                String userId = jwtTokenProvider.getUserIdFromToken(jwt);
-                String userType = jwtTokenProvider.getUserTypeFromToken(jwt);
-                
-                log.debug("JWT Token 驗證成功: userId={}, userType={}", userId, userType);
-                
-                // 建立 Spring Security 認證物件
-                // 對應 COBOL 程式中設定使用者上下文
-                UsernamePasswordAuthenticationToken authentication = 
-                    createAuthentication(userId, userType, request);
-                
-                // 設定到 SecurityContext
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-                
-                log.debug("SecurityContext 已設定: userId={}", userId);
+            // 2. Validate token and set authentication information
+            if (StringUtils.hasText(jwt)) {
+                if (jwtTokenProvider.validateToken(jwt)) {
+                    // Extract user information from token
+                    String userId = jwtTokenProvider.getUserIdFromToken(jwt);
+                    String userType = jwtTokenProvider.getUserTypeFromToken(jwt);
+                    
+                    log.debug("JWT Token validation successful: userId={}, userType={}", userId, userType);
+                    
+                    // Create Spring Security authentication object
+                    // Corresponds to setting user context in COBOL programs
+                    UsernamePasswordAuthenticationToken authentication = 
+                        createAuthentication(userId, userType, request);
+                    
+                    // Set to SecurityContext
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    
+                    log.debug("SecurityContext set: userId={}", userId);
+                } else {
+                    // Token exists but is invalid
+                    log.warn("Invalid or expired JWT token in request");
+                    // Clear any existing authentication
+                    SecurityContextHolder.clearContext();
+                }
             } else {
-                log.debug("請求中沒有有效的 JWT Token");
+                log.debug("No JWT Token found in request cookies");
             }
             
         } catch (Exception ex) {
-            // 記錄錯誤但不中斷過濾器鏈
-            // 讓 Spring Security 的其他機制處理未認證的請求
-            log.error("無法設定使用者認證: {}", ex.getMessage());
+            // Log error and clear authentication context
+            // Let Spring Security's other mechanisms handle unauthenticated requests
+            log.error("Cannot set user authentication: {}", ex.getMessage());
+            SecurityContextHolder.clearContext();
         }
         
-        // 3. 繼續過濾器鏈
+        // 3. Continue filter chain
+        // Let Spring Security handle unauthorized access through its exception handling
         filterChain.doFilter(request, response);
     }
 
     /**
-     * 從 HTTP 請求中提取 JWT Token
+     * Extract JWT Token from httpOnly cookie
      * 
-     * 從 Authorization Header 中提取 Bearer Token
-     * 格式: "Authorization: Bearer <token>"
+     * Extracts token from cookie named "accessToken"
      * 
-     * @param request HTTP 請求
-     * @return JWT Token 字串，如果不存在則回傳 null
+     * @param request HTTP request
+     * @return JWT Token string, or null if not found
      * 
-     * Requirement: 7.1
+     * Requirement: 1.3
      */
-    private String extractJwtFromRequest(HttpServletRequest request) {
-        String bearerToken = request.getHeader("Authorization");
+    private String extractJwtFromCookie(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
         
-        // 檢查 Authorization Header 是否存在且格式正確
-        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
-            // 移除 "Bearer " 前綴，取得實際的 Token
-            String token = bearerToken.substring(7);
-            log.debug("從請求中提取 JWT Token: {}...", token.substring(0, Math.min(20, token.length())));
-            return token;
+        if (cookies != null) {
+            for (Cookie cookie : cookies) {
+                if (JWT_COOKIE_NAME.equals(cookie.getName())) {
+                    String token = cookie.getValue();
+                    log.debug("Extracted JWT Token from cookie: {}...", 
+                             token.substring(0, Math.min(20, token.length())));
+                    return token;
+                }
+            }
         }
         
-        log.debug("請求中沒有 Authorization Header 或格式不正確");
+        log.debug("No JWT cookie found in request");
         return null;
     }
 
     /**
-     * 建立 Spring Security 認證物件
+     * Create Spring Security authentication object
      * 
-     * 根據使用者類型設定對應的權限
+     * Sets appropriate authorities based on user type
      * - "A" (Admin) -> ROLE_ADMIN
      * - "U" (User) -> ROLE_USER
      * 
-     * 對應 COBOL 程式中根據 SEC-USR-TYPE 設定權限的邏輯
+     * Corresponds to setting permissions based on SEC-USR-TYPE in COBOL programs
      * 
-     * @param userId 使用者ID
-     * @param userType 使用者類型 ("A" or "U")
-     * @param request HTTP 請求
-     * @return Spring Security 認證物件
+     * @param userId User ID
+     * @param userType User type ("A" or "U")
+     * @param request HTTP request
+     * @return Spring Security authentication object
      */
     private UsernamePasswordAuthenticationToken createAuthentication(
             String userId, 
             String userType, 
             HttpServletRequest request) {
         
-        // 根據使用者類型設定權限
-        // 對應 COBOL 程式中的 SEC-USR-TYPE 檢查
+        // Set authorities based on user type
+        // Corresponds to SEC-USR-TYPE check in COBOL programs
         List<SimpleGrantedAuthority> authorities = Collections.singletonList(
             new SimpleGrantedAuthority("ROLE_" + ("A".equals(userType) ? "ADMIN" : "USER"))
         );
         
-        log.debug("建立認證物件: userId={}, authorities={}", userId, authorities);
+        log.debug("Creating authentication object: userId={}, authorities={}", userId, authorities);
         
-        // 建立認證物件
-        // principal: 使用者ID
-        // credentials: null (已經透過 JWT 驗證)
-        // authorities: 使用者權限
+        // Create authentication object
+        // principal: User ID
+        // credentials: null (already validated via JWT)
+        // authorities: User permissions
         UsernamePasswordAuthenticationToken authentication = 
             new UsernamePasswordAuthenticationToken(userId, null, authorities);
         
-        // 設定請求詳細資訊（IP 位址等）
+        // Set request details (IP address, etc.)
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         
         return authentication;
     }
 
     /**
-     * 判斷是否應該跳過此過濾器
+     * Determine whether to skip this filter
      * 
-     * 對於公開端點（如登入），可以跳過 JWT 驗證
-     * 但目前實作中，我們讓所有請求都經過此過濾器
-     * 由 SecurityConfig 決定哪些端點需要認證
+     * For public endpoints (like login), JWT validation can be skipped
+     * But in current implementation, we let all requests go through this filter
+     * SecurityConfig determines which endpoints require authentication
      * 
-     * @param request HTTP 請求
-     * @return false 表示不跳過
+     * @param request HTTP request
+     * @return false means don't skip
      */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // 目前不跳過任何請求
-        // 所有請求都會經過此過濾器
-        // 但只有包含有效 JWT Token 的請求才會設定認證資訊
+        // Currently don't skip any requests
+        // All requests go through this filter
+        // But only requests with valid JWT tokens will have authentication set
         return false;
     }
 }

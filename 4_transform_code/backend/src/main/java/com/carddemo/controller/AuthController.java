@@ -3,14 +3,17 @@ package com.carddemo.controller;
 import com.carddemo.dto.ApiResponse;
 import com.carddemo.dto.SigninRequestDto;
 import com.carddemo.dto.SigninResponseDto;
+import com.carddemo.dto.UserDto;
 import com.carddemo.exception.AuthenticationException;
-import com.carddemo.service.AuthenticationService;
+import com.carddemo.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -18,118 +21,196 @@ import org.springframework.web.bind.annotation.*;
 /**
  * AuthController
  * 
- * 認證控制器，提供使用者登入和登出的 REST API 端點
- * 對應 COBOL CC00 交易（COSGN00C 程式）
+ * Authentication controller providing REST API endpoints for user login and logout
+ * Corresponds to COBOL CC00 transaction (COSGN00C program)
  * 
- * API 端點：
- * - POST /api/auth/signin: 使用者登入
- * - POST /api/auth/signout: 使用者登出
+ * API endpoints:
+ * - POST /api/v1/auth/signin: User login
+ * - POST /api/v1/auth/signout: User logout
+ * - GET /api/v1/auth/me: Get current user information
  * 
- * Requirements: 1.1, 1.6, 2.8
+ * Note: context-path is /api, so actual paths are /api/v1/auth/*
+ * 
+ * Requirements: 1.2, 4.4
  */
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/v1/auth")
 @RequiredArgsConstructor
 @Slf4j
-@Tag(name = "認證", description = "使用者認證相關 API")
+@Tag(name = "Authentication", description = "User authentication related APIs")
 public class AuthController {
     
-    private final AuthenticationService authenticationService;
+    private final AuthService authService;
+    
+    @Value("${jwt.cookie.name:accessToken}")
+    private String cookieName;
+    
+    @Value("${jwt.cookie.max-age:900}")
+    private int cookieMaxAge;
+    
+    @Value("${jwt.cookie.secure:false}")
+    private boolean cookieSecure;
     
     /**
-     * 使用者登入
+     * User signin
      * 
-     * 對應 COBOL CC00 交易和 COSGN00C 程式
+     * Corresponds to COBOL CC00 transaction and COSGN00C program
      * 
-     * 處理流程：
-     * 1. 接收登入請求（使用者ID和密碼）
-     * 2. 驗證請求參數（透過 @Valid 註解觸發 Bean Validation）
-     * 3. 呼叫 AuthenticationService 進行認證
-     * 4. 回傳包含 JWT Token 的登入結果
+     * Processing flow:
+     * 1. Receive login request (user ID and password)
+     * 2. Validate request parameters (triggered by @Valid annotation for Bean Validation)
+     * 3. Call AuthService for authentication
+     * 4. Set JWT Token in httpOnly cookie
+     * 5. Return login result with token and user information
      * 
-     * @param request 登入請求（包含使用者ID和密碼）
-     * @return 登入回應（包含 Token 和使用者資訊）
+     * @param request Login request (contains user ID and password)
+     * @param response HTTP response for setting cookie
+     * @return Login response (contains Token and user information)
      * 
-     * HTTP 狀態碼：
-     * - 200 OK: 登入成功
-     * - 400 Bad Request: 參數驗證失敗
-     * - 401 Unauthorized: 認證失敗（使用者不存在或密碼錯誤）
-     * - 500 Internal Server Error: 系統錯誤
+     * HTTP status codes:
+     * - 200 OK: Login successful
+     * - 400 Bad Request: Parameter validation failed
+     * - 401 Unauthorized: Authentication failed (user not found or wrong password)
+     * - 500 Internal Server Error: System error
      * 
-     * Requirements: 1.1, 1.6
+     * Requirements: 1.2, 4.4
      */
     @PostMapping("/signin")
     @Operation(
-        summary = "使用者登入", 
-        description = "對應 COSGN00C 程式，驗證使用者身分並產生 JWT Token"
+        summary = "User signin", 
+        description = "Corresponds to COSGN00C program, validates user identity and generates JWT Token"
     )
     public ResponseEntity<ApiResponse<SigninResponseDto>> signin(
-            @Valid @RequestBody SigninRequestDto request) {
+            @Valid @RequestBody SigninRequestDto request,
+            HttpServletResponse response) {
         try {
-            log.info("收到登入請求: userId={}", request.getUserId());
+            log.info("Received signin request: userId={}", request.getUserId());
             
-            // 呼叫認證服務進行登入驗證
-            SigninResponseDto response = authenticationService.signin(request);
+            // Call authentication service for login validation
+            SigninResponseDto signinResponse = authService.signin(request);
             
-            log.info("登入成功: userId={}, userType={}", 
-                response.getUserId(), response.getUserType());
+            // Set JWT Token in httpOnly cookie
+            // Requirement 4.4: Set httpOnly and secure flags on cookies
+            Cookie cookie = new Cookie(cookieName, signinResponse.getToken());
+            cookie.setHttpOnly(true);  // Prevent JavaScript access
+            cookie.setSecure(cookieSecure);  // HTTPS only in production
+            cookie.setPath("/");  // Available for all paths
+            cookie.setMaxAge(cookieMaxAge);  // 15 minutes (900 seconds)
+            response.addCookie(cookie);
             
-            // 回傳成功的 API 回應
+            log.info("Signin successful: userId={}, userType={}", 
+                signinResponse.getUserId(), signinResponse.getUserType());
+            
+            // Return successful API response
             return ResponseEntity.ok(
-                ApiResponse.success(response, "登入成功")
+                ApiResponse.success(signinResponse, "Login successful")
             );
             
         } catch (AuthenticationException e) {
-            // 認證失敗由 GlobalExceptionHandler 統一處理
-            // 這裡重新拋出例外，讓全域處理器捕獲
+            // Authentication failure is handled by GlobalExceptionHandler
+            // Re-throw exception here to let global handler catch it
             throw e;
         }
     }
     
     /**
-     * 使用者登出
+     * User signout
      * 
-     * 對應 COBOL 程式的登出邏輯
+     * Corresponds to COBOL program logout logic
      * 
-     * 處理流程：
-     * 1. 從 Authentication 物件取得使用者ID
-     * 2. 呼叫 AuthenticationService 進行登出處理
-     * 3. 回傳登出成功訊息
+     * Processing flow:
+     * 1. Get user ID from Authentication object
+     * 2. Call AuthService for logout processing
+     * 3. Clear authentication cookie
+     * 4. Return logout success message
      * 
-     * 注意：
-     * - 此端點需要認證（透過 JWT Token）
-     * - 實際的 Token 清除由前端處理
-     * - 後端可在此實作 Token 黑名單機制（未來擴展）
+     * Note:
+     * - This endpoint requires authentication (via JWT Token)
+     * - Actual token clearing is handled by frontend
+     * - Backend can implement token blacklist mechanism (future extension)
      * 
-     * @param authentication Spring Security 認證物件（自動注入）
-     * @return 登出成功訊息
+     * @param authentication Spring Security authentication object (auto-injected)
+     * @param response HTTP response for clearing cookie
+     * @return Logout success message
      * 
-     * HTTP 狀態碼：
-     * - 200 OK: 登出成功
-     * - 401 Unauthorized: 未認證或 Token 無效
+     * HTTP status codes:
+     * - 200 OK: Logout successful
+     * - 401 Unauthorized: Not authenticated or invalid token
      * 
-     * Requirement: 2.8
+     * Requirements: 1.2
      */
     @PostMapping("/signout")
     @Operation(
-        summary = "使用者登出", 
-        description = "清除使用者認證狀態"
+        summary = "User signout", 
+        description = "Clear user authentication state"
     )
-    public ResponseEntity<ApiResponse<Void>> signout(Authentication authentication) {
-        // 從 Authentication 物件取得使用者ID
-        // 如果 authentication 為 null，表示未認證（由 Spring Security 處理）
+    public ResponseEntity<ApiResponse<Void>> signout(
+            Authentication authentication,
+            HttpServletResponse response) {
+        // Get user ID from Authentication object
+        // If authentication is null, it means not authenticated (handled by Spring Security)
         String userId = authentication != null ? authentication.getName() : "unknown";
         
-        log.info("收到登出請求: userId={}", userId);
+        log.info("Received signout request: userId={}", userId);
         
-        // 呼叫認證服務進行登出處理
-        authenticationService.signout(userId);
+        // Call authentication service for logout processing
+        authService.signout(userId);
         
-        log.info("登出成功: userId={}", userId);
+        // Clear authentication cookie
+        Cookie cookie = new Cookie(cookieName, null);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(cookieSecure);
+        cookie.setPath("/");
+        cookie.setMaxAge(0);  // Delete cookie immediately
+        response.addCookie(cookie);
         
-        // 回傳成功的 API 回應
+        log.info("Signout successful: userId={}", userId);
+        
+        // Return successful API response
         return ResponseEntity.ok(
-            ApiResponse.success("登出成功")
+            ApiResponse.success("Logout successful")
+        );
+    }
+    
+    /**
+     * Get current user information
+     * 
+     * Retrieves information for the currently authenticated user
+     * 
+     * Processing flow:
+     * 1. Get user ID from Authentication object (extracted from JWT token)
+     * 2. Call AuthService to get user details
+     * 3. Return user information
+     * 
+     * @param authentication Spring Security authentication object (auto-injected)
+     * @return Current user information
+     * 
+     * HTTP status codes:
+     * - 200 OK: Successfully retrieved user information
+     * - 401 Unauthorized: Not authenticated or invalid token
+     * - 404 Not Found: User not found
+     * 
+     * Requirements: 1.2
+     */
+    @GetMapping("/me")
+    @Operation(
+        summary = "Get current user", 
+        description = "Get information for the currently authenticated user"
+    )
+    public ResponseEntity<ApiResponse<UserDto>> getCurrentUser(Authentication authentication) {
+        // Get user ID from Authentication object
+        String userId = authentication.getName();
+        
+        log.info("Received get current user request: userId={}", userId);
+        
+        // Call authentication service to get user details
+        UserDto user = authService.getCurrentUser(userId);
+        
+        log.info("Get current user successful: userId={}", userId);
+        
+        // Return successful API response
+        return ResponseEntity.ok(
+            ApiResponse.success(user, "Successfully retrieved user information")
         );
     }
 }

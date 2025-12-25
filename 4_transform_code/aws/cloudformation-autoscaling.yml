@@ -1,0 +1,222 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'CardDemo Auto Scaling Configuration for ECS Services'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: carddemo
+    Description: Environment name prefix
+  
+  BackendMinCapacity:
+    Type: Number
+    Default: 2
+    Description: Minimum number of backend tasks
+  
+  BackendMaxCapacity:
+    Type: Number
+    Default: 10
+    Description: Maximum number of backend tasks
+  
+  FrontendMinCapacity:
+    Type: Number
+    Default: 2
+    Description: Minimum number of frontend tasks
+  
+  FrontendMaxCapacity:
+    Type: Number
+    Default: 10
+    Description: Maximum number of frontend tasks
+  
+  TargetCPUUtilization:
+    Type: Number
+    Default: 70
+    Description: Target CPU utilization percentage for scaling
+  
+  TargetMemoryUtilization:
+    Type: Number
+    Default: 80
+    Description: Target memory utilization percentage for scaling
+
+Resources:
+  # Auto Scaling Role
+  AutoScalingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: application-autoscaling.amazonaws.com
+            Action: 'sts:AssumeRole'
+      ManagedPolicyArns:
+        - 'arn:aws:iam::aws:policy/service-role/AmazonEC2ContainerServiceAutoscaleRole'
+
+  # Backend Service Auto Scaling Target
+  BackendScalableTarget:
+    Type: AWS::ApplicationAutoScaling::ScalableTarget
+    Properties:
+      ServiceNamespace: ecs
+      ResourceId: !Sub
+        - 'service/${ClusterName}/${ServiceName}'
+        - ClusterName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-ClusterName
+          ServiceName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-BackendServiceName
+      ScalableDimension: ecs:service:DesiredCount
+      MinCapacity: !Ref BackendMinCapacity
+      MaxCapacity: !Ref BackendMaxCapacity
+      RoleARN: !GetAtt AutoScalingRole.Arn
+
+  # Backend CPU-based Auto Scaling Policy
+  BackendCPUScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub ${EnvironmentName}-backend-cpu-scaling
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref BackendScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageCPUUtilization
+        TargetValue: !Ref TargetCPUUtilization
+        ScaleInCooldown: 300
+        ScaleOutCooldown: 60
+
+  # Backend Memory-based Auto Scaling Policy
+  BackendMemoryScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub ${EnvironmentName}-backend-memory-scaling
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref BackendScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageMemoryUtilization
+        TargetValue: !Ref TargetMemoryUtilization
+        ScaleInCooldown: 300
+        ScaleOutCooldown: 60
+
+  # Backend Request Count-based Auto Scaling Policy (Optional - commented out)
+  # Uncomment if you want to scale based on ALB request count
+  # BackendRequestCountScalingPolicy:
+  #   Type: AWS::ApplicationAutoScaling::ScalingPolicy
+  #   Properties:
+  #     PolicyName: !Sub ${EnvironmentName}-backend-request-scaling
+  #     PolicyType: TargetTrackingScaling
+  #     ScalingTargetId: !Ref BackendScalableTarget
+  #     TargetTrackingScalingPolicyConfiguration:
+  #       PredefinedMetricSpecification:
+  #         PredefinedMetricType: ALBRequestCountPerTarget
+  #         ResourceLabel: !Sub
+  #           - '${LoadBalancerFullName}/${TargetGroupFullName}'
+  #           - LoadBalancerFullName:
+  #               Fn::ImportValue: !Sub ${EnvironmentName}-LoadBalancerFullName
+  #             TargetGroupFullName:
+  #               Fn::ImportValue: !Sub ${EnvironmentName}-BackendTargetGroupFullName
+  #       TargetValue: 1000
+  #       ScaleInCooldown: 300
+  #       ScaleOutCooldown: 60
+
+  # Frontend Service Auto Scaling Target
+  FrontendScalableTarget:
+    Type: AWS::ApplicationAutoScaling::ScalableTarget
+    Properties:
+      ServiceNamespace: ecs
+      ResourceId: !Sub
+        - 'service/${ClusterName}/${ServiceName}'
+        - ClusterName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-ClusterName
+          ServiceName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-FrontendServiceName
+      ScalableDimension: ecs:service:DesiredCount
+      MinCapacity: !Ref FrontendMinCapacity
+      MaxCapacity: !Ref FrontendMaxCapacity
+      RoleARN: !GetAtt AutoScalingRole.Arn
+
+  # Frontend CPU-based Auto Scaling Policy
+  FrontendCPUScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub ${EnvironmentName}-frontend-cpu-scaling
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref FrontendScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageCPUUtilization
+        TargetValue: !Ref TargetCPUUtilization
+        ScaleInCooldown: 300
+        ScaleOutCooldown: 60
+
+  # Frontend Memory-based Auto Scaling Policy
+  FrontendMemoryScalingPolicy:
+    Type: AWS::ApplicationAutoScaling::ScalingPolicy
+    Properties:
+      PolicyName: !Sub ${EnvironmentName}-frontend-memory-scaling
+      PolicyType: TargetTrackingScaling
+      ScalingTargetId: !Ref FrontendScalableTarget
+      TargetTrackingScalingPolicyConfiguration:
+        PredefinedMetricSpecification:
+          PredefinedMetricType: ECSServiceAverageMemoryUtilization
+        TargetValue: !Ref TargetMemoryUtilization
+        ScaleInCooldown: 300
+        ScaleOutCooldown: 60
+
+  # Scheduled Scaling for Business Hours (Optional)
+  BackendScheduledScaleUp:
+    Type: AWS::ApplicationAutoScaling::ScheduledAction
+    Properties:
+      ServiceNamespace: ecs
+      ResourceId: !Sub
+        - 'service/${ClusterName}/${ServiceName}'
+        - ClusterName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-ClusterName
+          ServiceName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-BackendServiceName
+      ScalableDimension: ecs:service:DesiredCount
+      ScalableTargetAction:
+        MinCapacity: 4
+        MaxCapacity: !Ref BackendMaxCapacity
+      Schedule: 'cron(0 8 * * MON-FRI *)'
+      ScheduledActionName: !Sub ${EnvironmentName}-backend-scale-up
+
+  BackendScheduledScaleDown:
+    Type: AWS::ApplicationAutoScaling::ScheduledAction
+    Properties:
+      ServiceNamespace: ecs
+      ResourceId: !Sub
+        - 'service/${ClusterName}/${ServiceName}'
+        - ClusterName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-ClusterName
+          ServiceName:
+            Fn::ImportValue: !Sub ${EnvironmentName}-BackendServiceName
+      ScalableDimension: ecs:service:DesiredCount
+      ScalableTargetAction:
+        MinCapacity: !Ref BackendMinCapacity
+        MaxCapacity: !Ref BackendMaxCapacity
+      Schedule: 'cron(0 18 * * MON-FRI *)'
+      ScheduledActionName: !Sub ${EnvironmentName}-backend-scale-down
+
+Outputs:
+  BackendScalableTargetId:
+    Description: Backend Scalable Target ID
+    Value: !Ref BackendScalableTarget
+
+  FrontendScalableTargetId:
+    Description: Frontend Scalable Target ID
+    Value: !Ref FrontendScalableTarget
+
+  BackendCPUScalingPolicyName:
+    Description: Backend CPU Scaling Policy Name
+    Value: !Ref BackendCPUScalingPolicy
+
+  BackendMemoryScalingPolicyName:
+    Description: Backend Memory Scaling Policy Name
+    Value: !Ref BackendMemoryScalingPolicy
+
+  FrontendCPUScalingPolicyName:
+    Description: Frontend CPU Scaling Policy Name
+    Value: !Ref FrontendCPUScalingPolicy
+
+  FrontendMemoryScalingPolicyName:
+    Description: Frontend Memory Scaling Policy Name
+    Value: !Ref FrontendMemoryScalingPolicy

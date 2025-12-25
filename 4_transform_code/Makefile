@@ -104,6 +104,9 @@ logs-frontend: ## View frontend logs
 logs-postgres: ## View PostgreSQL logs
 	docker-compose logs -f postgres
 
+logs-redis: ## View Redis logs
+	docker-compose logs -f redis
+
 # =============================================================================
 # Status Commands
 # =============================================================================
@@ -262,3 +265,23 @@ update: ## Pull latest images and restart
 	docker-compose pull
 	docker-compose up -d
 	@echo "$(GREEN)Services updated$(NC)"
+
+
+# =============================================================================
+# Redis Commands
+# =============================================================================
+
+redis-shell: ## Access Redis CLI
+	docker-compose exec redis redis-cli -a redis123
+
+redis-flush: ## Flush all Redis cache (WARNING: Clears all cache!)
+	@echo "$(RED)WARNING: This will clear all cached data!$(NC)"
+	@read -p "Are you sure? [y/N] " -n 1 -r; \
+	echo; \
+	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+		docker-compose exec redis redis-cli -a redis123 FLUSHALL; \
+		echo "$(GREEN)Redis cache cleared$(NC)"; \
+	fi
+
+redis-info: ## Show Redis information
+	docker-compose exec redis redis-cli -a redis123 INFO

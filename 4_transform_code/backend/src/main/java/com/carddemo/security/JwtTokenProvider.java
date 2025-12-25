@@ -36,17 +36,17 @@ public class JwtTokenProvider {
     private long jwtExpirationMs;
 
     /**
-     * 產生 JWT Token
+     * Generate JWT access token with 15-minute expiration
      * 
-     * 對應 COBOL 程式中設定 COMMAREA 的邏輯
+     * Corresponds to COBOL COMMAREA setup logic
      * 
-     * @param userId 使用者ID (對應 CDEMO-USER-ID)
-     * @param userType 使用者類型 (對應 CDEMO-USER-TYPE: "A" or "U")
-     * @return JWT Token 字串
+     * @param userId User ID (corresponds to CDEMO-USER-ID)
+     * @param userType User type (corresponds to CDEMO-USER-TYPE: "A" or "U")
+     * @return JWT Token string
      * 
-     * Requirements: 1.6, 2.3
+     * Requirements: 1.2
      */
-    public String generateToken(String userId, String userType) {
+    public String generateAccessToken(String userId, String userType) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
@@ -64,17 +64,18 @@ public class JwtTokenProvider {
                 .signWith(key)
                 .compact();
 
-        log.debug("Generated JWT token for user: {} with type: {}", userId, userType);
+        log.debug("Generated JWT access token for user: {} with type: {}, expires at: {}", 
+                  userId, userType, expiryDate);
         return token;
     }
 
     /**
-     * 驗證 JWT Token 的有效性
+     * Validate JWT token
      * 
-     * @param token JWT Token 字串
-     * @return true 如果 Token 有效，false 如果無效
+     * @param token JWT Token string
+     * @return true if token is valid, false if invalid
      * 
-     * Requirements: 2.3
+     * Requirements: 1.3
      */
     public boolean validateToken(String token) {
         try {
@@ -104,14 +105,14 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 從 JWT Token 中提取使用者ID
+     * Extract user ID from JWT token
      * 
-     * 對應 COBOL 程式中從 COMMAREA 讀取 CDEMO-USER-ID
+     * Corresponds to reading CDEMO-USER-ID from COMMAREA in COBOL
      * 
-     * @param token JWT Token 字串
-     * @return 使用者ID
+     * @param token JWT Token string
+     * @return User ID
      * 
-     * Requirements: 2.3
+     * Requirements: 1.2
      */
     public String getUserIdFromToken(String token) {
         SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
@@ -128,14 +129,14 @@ public class JwtTokenProvider {
     }
 
     /**
-     * 從 JWT Token 中提取使用者類型
+     * Extract user type from JWT token
      * 
-     * 對應 COBOL 程式中從 COMMAREA 讀取 CDEMO-USER-TYPE
+     * Corresponds to reading CDEMO-USER-TYPE from COMMAREA in COBOL
      * 
-     * @param token JWT Token 字串
-     * @return 使用者類型 ("A" or "U")
+     * @param token JWT Token string
+     * @return User type ("A" or "U")
      * 
-     * Requirements: 2.3
+     * Requirements: 1.2
      */
     public String getUserTypeFromToken(String token) {
         SecretKey key = Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));

@@ -11,6 +11,10 @@ Parameters:
     Type: String
     Description: Backend Docker image URI in ECR
   
+  FrontendImageUri:
+    Type: String
+    Description: Frontend Docker image URI in ECR
+  
   JWTSecret:
     Type: String
     NoEcho: true
@@ -47,15 +51,22 @@ Resources:
         - Fn::ImportValue: !Sub ${EnvironmentName}-PublicSubnet2
       SecurityGroups:
         - Fn::ImportValue: !Sub ${EnvironmentName}-ALBSecurityGroup
+      LoadBalancerAttributes:
+        - Key: access_logs.s3.enabled
+          Value: 'false'
+        - Key: idle_timeout.timeout_seconds
+          Value: '60'
+        - Key: deletion_protection.enabled
+          Value: 'false'
       Tags:
         - Key: Name
           Value: !Sub ${EnvironmentName}-alb
 
-  # Target Group
-  TargetGroup:
+  # Target Group for Backend
+  BackendTargetGroup:
     Type: AWS::ElasticLoadBalancingV2::TargetGroup
     Properties:
-      Name: !Sub ${EnvironmentName}-tg
+      Name: !Sub ${EnvironmentName}-backend-tg
       Port: 8080
       Protocol: HTTP
       TargetType: ip
@@ -68,14 +79,36 @@ Resources:
       HealthCheckTimeoutSeconds: 5
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 3
-
       Matcher:
         HttpCode: '200'
       Tags:
         - Key: Name
-          Value: !Sub ${EnvironmentName}-tg
+          Value: !Sub ${EnvironmentName}-backend-tg
 
-  # ALB Listener
+  # Target Group for Frontend
+  FrontendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-frontend-tg
+      Port: 80
+      Protocol: HTTP
+      TargetType: ip
+      VpcId:
+        Fn::ImportValue: !Sub ${EnvironmentName}-VPCId
+      HealthCheckEnabled: true
+      HealthCheckPath: /
+      HealthCheckProtocol: HTTP
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+      Matcher:
+        HttpCode: '200'
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-frontend-tg
+
+  # ALB Listener with path-based routing
   ALBListener:
     Type: AWS::ElasticLoadBalancingV2::Listener
     Properties:
@@ -84,7 +117,21 @@ Resources:
       Protocol: HTTP
       DefaultActions:
         - Type: forward
-          TargetGroupArn: !Ref TargetGroup
+          TargetGroupArn: !Ref FrontendTargetGroup
+
+  # Listener Rule for API traffic
+  APIListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref ALBListener
+      Priority: 1
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - '/api/*'
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref BackendTargetGroup
 
   # ECS Task Execution Role
   ECSTaskExecutionRole:
@@ -121,16 +168,23 @@ Resources:
               Service: ecs-tasks.amazonaws.com
             Action: 'sts:AssumeRole'
 
-  # CloudWatch Log Group
-  LogGroup:
+  # CloudWatch Log Group for Backend
+  BackendLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /ecs/${EnvironmentName}-backend
       RetentionInDays: 30
 
+  # CloudWatch Log Group for Frontend
+  FrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${EnvironmentName}-frontend
+      RetentionInDays: 30
 
-  # ECS Task Definition
-  TaskDefinition:
+
+  # ECS Task Definition for Backend
+  BackendTaskDefinition:
     Type: AWS::ECS::TaskDefinition
     Properties:
       Family: !Sub ${EnvironmentName}-backend
@@ -162,12 +216,18 @@ Resources:
               Value: carddemo
             - Name: SPRING_DATASOURCE_PASSWORD
               Value: !Ref DatabasePassword
+            - Name: SPRING_REDIS_HOST
+              Value:
+                Fn::ImportValue: !Sub ${EnvironmentName}-RedisEndpoint
+            - Name: SPRING_REDIS_PORT
+              Value:
+                Fn::ImportValue: !Sub ${EnvironmentName}-RedisPort
             - Name: JWT_SECRET
               Value: !Ref JWTSecret
           LogConfiguration:
             LogDriver: awslogs
             Options:
-              awslogs-group: !Ref LogGroup
+              awslogs-group: !Ref BackendLogGroup
               awslogs-region: !Ref AWS::Region
               awslogs-stream-prefix: ecs
           HealthCheck:
@@ -179,14 +239,51 @@ Resources:
             Retries: 3
             StartPeriod: 60
 
-  # ECS Service
-  ECSService:
+  # ECS Task Definition for Frontend
+  FrontendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-frontend
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: '256'
+      Memory: '512'
+      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
+      TaskRoleArn: !GetAtt ECSTaskRole.Arn
+      ContainerDefinitions:
+        - Name: frontend
+          Image: !Ref FrontendImageUri
+          Essential: true
+          PortMappings:
+            - ContainerPort: 80
+              Protocol: tcp
+          Environment:
+            - Name: VITE_API_BASE_URL
+              Value: !Sub 'http://${ApplicationLoadBalancer.DNSName}/api'
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FrontendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+          HealthCheck:
+            Command:
+              - CMD-SHELL
+              - wget --no-verbose --tries=1 --spider http://localhost:80/ || exit 1
+            Interval: 30
+            Timeout: 5
+            Retries: 3
+            StartPeriod: 30
+
+  # ECS Service for Backend
+  BackendECSService:
     Type: AWS::ECS::Service
-    DependsOn: ALBListener
+    DependsOn: APIListenerRule
     Properties:
       ServiceName: !Sub ${EnvironmentName}-backend-service
       Cluster: !Ref ECSCluster
-      TaskDefinition: !Ref TaskDefinition
+      TaskDefinition: !Ref BackendTaskDefinition
       DesiredCount: 2
       LaunchType: FARGATE
       NetworkConfiguration:
@@ -200,25 +297,92 @@ Resources:
       LoadBalancers:
         - ContainerName: backend
           ContainerPort: 8080
-          TargetGroupArn: !Ref TargetGroup
+          TargetGroupArn: !Ref BackendTargetGroup
       HealthCheckGracePeriodSeconds: 60
       DeploymentConfiguration:
         MaximumPercent: 200
         MinimumHealthyPercent: 100
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
+
+  # ECS Service for Frontend
+  FrontendECSService:
+    Type: AWS::ECS::Service
+    DependsOn: ALBListener
+    Properties:
+      ServiceName: !Sub ${EnvironmentName}-frontend-service
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref FrontendTaskDefinition
+      DesiredCount: 2
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          Subnets:
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet1
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet2
+          SecurityGroups:
+            - Fn::ImportValue: !Sub ${EnvironmentName}-ECSSecurityGroup
+      LoadBalancers:
+        - ContainerName: frontend
+          ContainerPort: 80
+          TargetGroupArn: !Ref FrontendTargetGroup
+      HealthCheckGracePeriodSeconds: 30
+      DeploymentConfiguration:
+        MaximumPercent: 200
+        MinimumHealthyPercent: 100
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: true
 
 Outputs:
   ClusterName:
     Description: ECS Cluster Name
     Value: !Ref ECSCluster
+    Export:
+      Name: !Sub ${EnvironmentName}-ClusterName
 
-  ServiceName:
-    Description: ECS Service Name
-    Value: !GetAtt ECSService.Name
+  BackendServiceName:
+    Description: Backend ECS Service Name
+    Value: !GetAtt BackendECSService.Name
+    Export:
+      Name: !Sub ${EnvironmentName}-BackendServiceName
+
+  FrontendServiceName:
+    Description: Frontend ECS Service Name
+    Value: !GetAtt FrontendECSService.Name
+    Export:
+      Name: !Sub ${EnvironmentName}-FrontendServiceName
 
   LoadBalancerDNS:
     Description: Application Load Balancer DNS
     Value: !GetAtt ApplicationLoadBalancer.DNSName
+    Export:
+      Name: !Sub ${EnvironmentName}-LoadBalancerDNS
 
   LoadBalancerURL:
     Description: Application Load Balancer URL
     Value: !Sub 'http://${ApplicationLoadBalancer.DNSName}'
+
+  BackendAPIURL:
+    Description: Backend API URL
+    Value: !Sub 'http://${ApplicationLoadBalancer.DNSName}/api'
+
+  LoadBalancerFullName:
+    Description: ALB Full Name for CloudWatch metrics
+    Value: !GetAtt ApplicationLoadBalancer.LoadBalancerFullName
+    Export:
+      Name: !Sub ${EnvironmentName}-LoadBalancerFullName
+
+  BackendTargetGroupFullName:
+    Description: Backend Target Group Full Name
+    Value: !GetAtt BackendTargetGroup.TargetGroupFullName
+    Export:
+      Name: !Sub ${EnvironmentName}-BackendTargetGroupFullName
+
+  FrontendTargetGroupFullName:
+    Description: Frontend Target Group Full Name
+    Value: !GetAtt FrontendTargetGroup.TargetGroupFullName
+    Export:
+      Name: !Sub ${EnvironmentName}-FrontendTargetGroupFullName

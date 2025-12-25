@@ -4,6 +4,25 @@
 
 This document describes the GitHub Actions CI/CD pipeline for the CardDemo modernization project. The pipeline automates testing, code quality checks, Docker image building, and deployment to staging and production environments.
 
+## 🆕 Updated Pipeline (Task 25)
+
+The CI/CD pipeline has been updated with separate workflows for testing and deployment:
+
+- **Testing Pipeline** (`.github/workflows/test.yml`) - Runs on all pushes and PRs
+- **Deployment Pipeline** (`.github/workflows/deploy.yml`) - Runs on main/develop branches
+
+For detailed information about the new implementation, see:
+- **[IMPLEMENTATION_GUIDE.md](./IMPLEMENTATION_GUIDE.md)** - Comprehensive guide
+- **[TASK_25_COMPLETION_SUMMARY.md](./TASK_25_COMPLETION_SUMMARY.md)** - Implementation summary
+
+The original comprehensive workflow (`ci-cd.yml`) is still available but the new split workflows are recommended for better separation of concerns.
+
+---
+
+## Legacy Documentation
+
+This document describes the original comprehensive CI/CD pipeline. The pipeline automates testing, code quality checks, Docker image building, and deployment to staging and production environments.
+
 ## Pipeline Architecture
 
 ```

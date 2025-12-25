@@ -1,0 +1,47 @@
+{
+  "version": 0.0,
+  "Resources": [
+    {
+      "TargetService": {
+        "Type": "AWS::ECS::Service",
+        "Properties": {
+          "TaskDefinition": "<TASK_DEFINITION>",
+          "LoadBalancerInfo": {
+            "ContainerName": "frontend",
+            "ContainerPort": 80
+          },
+          "PlatformVersion": "LATEST",
+          "NetworkConfiguration": {
+            "AwsvpcConfiguration": {
+              "Subnets": [
+                "subnet-xxxxx",
+                "subnet-yyyyy"
+              ],
+              "SecurityGroups": [
+                "sg-xxxxx"
+              ],
+              "AssignPublicIp": "DISABLED"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "Hooks": [
+    {
+      "BeforeInstall": "LambdaFunctionToValidateBeforeInstall"
+    },
+    {
+      "AfterInstall": "LambdaFunctionToValidateAfterInstall"
+    },
+    {
+      "AfterAllowTestTraffic": "LambdaFunctionToValidateAfterTestTrafficStarts"
+    },
+    {
+      "BeforeAllowTraffic": "LambdaFunctionToValidateBeforeAllowingProductionTraffic"
+    },
+    {
+      "AfterAllowTraffic": "LambdaFunctionToValidateAfterAllowingProductionTraffic"
+    }
+  ]
+}

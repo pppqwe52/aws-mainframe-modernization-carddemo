@@ -1,0 +1,486 @@
+name: Deployment Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+  BACKEND_IMAGE_NAME: carddemo-backend
+  FRONTEND_IMAGE_NAME: carddemo-frontend
+
+jobs:
+  # Build and Push Docker Images to ECR
+  build-and-push:
+    name: Build and Push Docker Images
+    runs-on: ubuntu-latest
+    
+    permissions:
+      id-token: write
+      contents: read
+    
+    outputs:
+      backend-image: ${{ steps.build-backend.outputs.image }}
+      frontend-image: ${{ steps.build-frontend.outputs.image }}
+      image-tag: ${{ steps.meta.outputs.tag }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Generate image metadata
+        id: meta
+        run: |
+          # Generate tag based on branch and commit SHA
+          BRANCH_NAME=${GITHUB_REF#refs/heads/}
+          SHORT_SHA=${GITHUB_SHA::7}
+          IMAGE_TAG="${BRANCH_NAME}-${SHORT_SHA}"
+          echo "tag=${IMAGE_TAG}" >> $GITHUB_OUTPUT
+          echo "branch=${BRANCH_NAME}" >> $GITHUB_OUTPUT
+          echo "sha=${SHORT_SHA}" >> $GITHUB_OUTPUT
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      
+      - name: Build and push backend image
+        id: build-backend
+        working-directory: ./4_transform_code/backend
+        run: |
+          IMAGE_URI="${{ env.ECR_REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          LATEST_URI="${{ env.ECR_REGISTRY }}/${{ env.BACKEND_IMAGE_NAME }}:latest"
+          
+          docker buildx build \
+            --platform linux/amd64 \
+            --tag ${IMAGE_URI} \
+            --tag ${LATEST_URI} \
+            --push \
+            --cache-from type=registry,ref=${LATEST_URI} \
+            --cache-to type=inline \
+            --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
+            --build-arg VCS_REF=${{ github.sha }} \
+            --build-arg VERSION=${{ steps.meta.outputs.tag }} \
+            .
+          
+          echo "image=${IMAGE_URI}" >> $GITHUB_OUTPUT
+      
+      - name: Build and push frontend image
+        id: build-frontend
+        working-directory: ./4_transform_code/frontend
+        run: |
+          IMAGE_URI="${{ env.ECR_REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ steps.meta.outputs.tag }}"
+          LATEST_URI="${{ env.ECR_REGISTRY }}/${{ env.FRONTEND_IMAGE_NAME }}:latest"
+          
+          docker buildx build \
+            --platform linux/amd64 \
+            --tag ${IMAGE_URI} \
+            --tag ${LATEST_URI} \
+            --push \
+            --cache-from type=registry,ref=${LATEST_URI} \
+            --cache-to type=inline \
+            --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') \
+            --build-arg VCS_REF=${{ github.sha }} \
+            --build-arg VERSION=${{ steps.meta.outputs.tag }} \
+            .
+          
+          echo "image=${IMAGE_URI}" >> $GITHUB_OUTPUT
+      
+      - name: Scan backend image for vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.build-backend.outputs.image }}
+          format: 'sarif'
+          output: 'trivy-backend-results.sarif'
+      
+      - name: Scan frontend image for vulnerabilities
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ steps.build-frontend.outputs.image }}
+          format: 'sarif'
+          output: 'trivy-frontend-results.sarif'
+      
+      - name: Upload Trivy scan results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: '.'
+
+  # Deploy to Staging Environment
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/develop' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging')
+    
+    environment:
+      name: staging
+      url: https://staging.carddemo.example.com
+    
+    permissions:
+      id-token: write
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Download task definition template
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition carddemo-backend-staging \
+            --query taskDefinition > backend-task-def.json
+          
+          aws ecs describe-task-definition \
+            --task-definition carddemo-frontend-staging \
+            --query taskDefinition > frontend-task-def.json
+      
+      - name: Update backend task definition
+        id: backend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: backend-task-def.json
+          container-name: backend
+          image: ${{ needs.build-and-push.outputs.backend-image }}
+      
+      - name: Update frontend task definition
+        id: frontend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: frontend-task-def.json
+          container-name: frontend
+          image: ${{ needs.build-and-push.outputs.frontend-image }}
+      
+      - name: Deploy backend to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.backend-task-def.outputs.task-definition }}
+          service: carddemo-backend-service
+          cluster: carddemo-staging-cluster
+          wait-for-service-stability: true
+          wait-for-minutes: 10
+      
+      - name: Deploy frontend to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.frontend-task-def.outputs.task-definition }}
+          service: carddemo-frontend-service
+          cluster: carddemo-staging-cluster
+          wait-for-service-stability: true
+          wait-for-minutes: 10
+      
+      - name: Wait for deployment to complete
+        run: |
+          echo "Waiting for ECS services to stabilize..."
+          aws ecs wait services-stable \
+            --cluster carddemo-staging-cluster \
+            --services carddemo-backend-service carddemo-frontend-service
+      
+      - name: Run smoke tests
+        run: |
+          echo "Running smoke tests against staging environment..."
+          
+          # Wait for services to be fully ready
+          sleep 30
+          
+          # Test backend health endpoint
+          echo "Testing backend health..."
+          BACKEND_HEALTH=$(curl -s -o /dev/null -w "%{http_code}" https://staging-api.carddemo.example.com/actuator/health)
+          if [ "$BACKEND_HEALTH" != "200" ]; then
+            echo "❌ Backend health check failed with status: $BACKEND_HEALTH"
+            exit 1
+          fi
+          echo "✅ Backend health check passed"
+          
+          # Test frontend availability
+          echo "Testing frontend availability..."
+          FRONTEND_STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://staging.carddemo.example.com)
+          if [ "$FRONTEND_STATUS" != "200" ]; then
+            echo "❌ Frontend availability check failed with status: $FRONTEND_STATUS"
+            exit 1
+          fi
+          echo "✅ Frontend availability check passed"
+          
+          # Test API authentication endpoint
+          echo "Testing API authentication endpoint..."
+          AUTH_STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://staging-api.carddemo.example.com/api/v1/auth/signin -X POST -H "Content-Type: application/json" -d '{}')
+          if [ "$AUTH_STATUS" != "400" ] && [ "$AUTH_STATUS" != "401" ]; then
+            echo "❌ API endpoint check failed with unexpected status: $AUTH_STATUS"
+            exit 1
+          fi
+          echo "✅ API endpoint check passed"
+          
+          echo "✅ All smoke tests passed successfully!"
+      
+      - name: Create deployment record
+        run: |
+          echo "## Staging Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** Staging" >> $GITHUB_STEP_SUMMARY
+          echo "**Backend Image:** ${{ needs.build-and-push.outputs.backend-image }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Frontend Image:** ${{ needs.build-and-push.outputs.frontend-image }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed At:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed By:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Notify deployment status
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Staging Deployment ${{ job.status }}
+            Environment: Staging
+            Backend: ${{ needs.build-and-push.outputs.backend-image }}
+            Frontend: ${{ needs.build-and-push.outputs.frontend-image }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  # Deploy to Production Environment
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production')
+    
+    environment:
+      name: production
+      url: https://carddemo.example.com
+    
+    permissions:
+      id-token: write
+      contents: read
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Create deployment backup
+        run: |
+          echo "Creating backup of current production deployment..."
+          
+          # Backup backend task definition
+          aws ecs describe-task-definition \
+            --task-definition carddemo-backend-production \
+            --query taskDefinition > backup-backend-task-def-$(date +%Y%m%d-%H%M%S).json
+          
+          # Backup frontend task definition
+          aws ecs describe-task-definition \
+            --task-definition carddemo-frontend-production \
+            --query taskDefinition > backup-frontend-task-def-$(date +%Y%m%d-%H%M%S).json
+          
+          # Backup service configurations
+          aws ecs describe-services \
+            --cluster carddemo-prod-cluster \
+            --services carddemo-backend-service carddemo-frontend-service \
+            > backup-services-$(date +%Y%m%d-%H%M%S).json
+          
+          echo "✅ Backup created successfully"
+      
+      - name: Download task definition template
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition carddemo-backend-production \
+            --query taskDefinition > backend-task-def.json
+          
+          aws ecs describe-task-definition \
+            --task-definition carddemo-frontend-production \
+            --query taskDefinition > frontend-task-def.json
+      
+      - name: Update backend task definition
+        id: backend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: backend-task-def.json
+          container-name: backend
+          image: ${{ needs.build-and-push.outputs.backend-image }}
+      
+      - name: Update frontend task definition
+        id: frontend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: frontend-task-def.json
+          container-name: frontend
+          image: ${{ needs.build-and-push.outputs.frontend-image }}
+      
+      - name: Deploy backend to ECS (Blue-Green)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.backend-task-def.outputs.task-definition }}
+          service: carddemo-backend-service
+          cluster: carddemo-prod-cluster
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+          codedeploy-appspec: appspec-backend.json
+          codedeploy-application: carddemo-backend
+          codedeploy-deployment-group: carddemo-backend-dg
+      
+      - name: Deploy frontend to ECS (Blue-Green)
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.frontend-task-def.outputs.task-definition }}
+          service: carddemo-frontend-service
+          cluster: carddemo-prod-cluster
+          wait-for-service-stability: true
+          wait-for-minutes: 15
+          codedeploy-appspec: appspec-frontend.json
+          codedeploy-application: carddemo-frontend
+          codedeploy-deployment-group: carddemo-frontend-dg
+      
+      - name: Wait for deployment to complete
+        run: |
+          echo "Waiting for ECS services to stabilize..."
+          aws ecs wait services-stable \
+            --cluster carddemo-prod-cluster \
+            --services carddemo-backend-service carddemo-frontend-service
+      
+      - name: Run production smoke tests
+        run: |
+          echo "Running smoke tests against production environment..."
+          
+          # Wait for services to be fully ready
+          sleep 30
+          
+          # Test backend health endpoint
+          echo "Testing backend health..."
+          BACKEND_HEALTH=$(curl -s -o /dev/null -w "%{http_code}" https://api.carddemo.example.com/actuator/health)
+          if [ "$BACKEND_HEALTH" != "200" ]; then
+            echo "❌ Backend health check failed with status: $BACKEND_HEALTH"
+            exit 1
+          fi
+          echo "✅ Backend health check passed"
+          
+          # Test frontend availability
+          echo "Testing frontend availability..."
+          FRONTEND_STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://carddemo.example.com)
+          if [ "$FRONTEND_STATUS" != "200" ]; then
+            echo "❌ Frontend availability check failed with status: $FRONTEND_STATUS"
+            exit 1
+          fi
+          echo "✅ Frontend availability check passed"
+          
+          # Test API authentication endpoint
+          echo "Testing API authentication endpoint..."
+          AUTH_STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.carddemo.example.com/api/v1/auth/signin -X POST -H "Content-Type: application/json" -d '{}')
+          if [ "$AUTH_STATUS" != "400" ] && [ "$AUTH_STATUS" != "401" ]; then
+            echo "❌ API endpoint check failed with unexpected status: $AUTH_STATUS"
+            exit 1
+          fi
+          echo "✅ API endpoint check passed"
+          
+          # Test database connectivity (via health endpoint)
+          echo "Testing database connectivity..."
+          DB_HEALTH=$(curl -s https://api.carddemo.example.com/actuator/health | jq -r '.components.db.status')
+          if [ "$DB_HEALTH" != "UP" ]; then
+            echo "❌ Database health check failed with status: $DB_HEALTH"
+            exit 1
+          fi
+          echo "✅ Database health check passed"
+          
+          # Test Redis connectivity (via health endpoint)
+          echo "Testing Redis connectivity..."
+          REDIS_HEALTH=$(curl -s https://api.carddemo.example.com/actuator/health | jq -r '.components.redis.status')
+          if [ "$REDIS_HEALTH" != "UP" ]; then
+            echo "❌ Redis health check failed with status: $REDIS_HEALTH"
+            exit 1
+          fi
+          echo "✅ Redis health check passed"
+          
+          echo "✅ All production smoke tests passed successfully!"
+      
+      - name: Invalidate CloudFront cache
+        run: |
+          echo "Invalidating CloudFront cache..."
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --paths "/*"
+          echo "✅ CloudFront cache invalidation initiated"
+      
+      - name: Create GitHub release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ github.run_number }}-${{ needs.build-and-push.outputs.image-tag }}
+          release_name: Production Release v${{ github.run_number }}
+          body: |
+            ## Production Deployment
+            
+            **Deployed At:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')
+            **Deployed By:** ${{ github.actor }}
+            **Commit:** ${{ github.sha }}
+            
+            ### Images
+            - **Backend:** ${{ needs.build-and-push.outputs.backend-image }}
+            - **Frontend:** ${{ needs.build-and-push.outputs.frontend-image }}
+            
+            ### Changes
+            ${{ github.event.head_commit.message }}
+          draft: false
+          prerelease: false
+      
+      - name: Create deployment record
+        run: |
+          echo "## Production Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Environment:** Production" >> $GITHUB_STEP_SUMMARY
+          echo "**Backend Image:** ${{ needs.build-and-push.outputs.backend-image }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Frontend Image:** ${{ needs.build-and-push.outputs.frontend-image }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed At:** $(date -u +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "**Deployed By:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Rollback Instructions" >> $GITHUB_STEP_SUMMARY
+          echo "If issues are detected, rollback using:" >> $GITHUB_STEP_SUMMARY
+          echo '```bash' >> $GITHUB_STEP_SUMMARY
+          echo "aws ecs update-service --cluster carddemo-prod-cluster --service carddemo-backend-service --force-new-deployment" >> $GITHUB_STEP_SUMMARY
+          echo "aws ecs update-service --cluster carddemo-prod-cluster --service carddemo-frontend-service --force-new-deployment" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+      
+      - name: Notify deployment status
+        if: always()
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Production Deployment ${{ job.status }}
+            Environment: Production
+            Backend: ${{ needs.build-and-push.outputs.backend-image }}
+            Frontend: ${{ needs.build-and-push.outputs.frontend-image }}
+            Deployed By: ${{ github.actor }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

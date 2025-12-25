@@ -37,10 +37,12 @@ public class UserSecurity {
     private String secUsrId;
     
     /**
-     * 使用者密碼
+     * 使用者密碼 (BCrypt hashed)
      * 對應 COBOL: SEC-USR-PWD PIC X(8)
+     * Note: In modern system, password is BCrypt hashed (60 characters)
+     * Requirement: 1.4 - BCrypt password hashing with strength 12
      */
-    @Column(name = "sec_usr_pwd", length = 8, nullable = false)
+    @Column(name = "sec_usr_pwd", length = 60, nullable = false)
     private String secUsrPwd;
     
     /**

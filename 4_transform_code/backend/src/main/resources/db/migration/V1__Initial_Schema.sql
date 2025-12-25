@@ -14,7 +14,9 @@ CREATE TABLE user_security (
     sec_usr_id VARCHAR(8) NOT NULL,
     
     -- User Password (corresponds to SEC-USR-PWD)
-    sec_usr_pwd VARCHAR(8) NOT NULL,
+    -- Note: In modern system, password is BCrypt hashed (60 characters)
+    -- Requirement: 1.4 - BCrypt password hashing with strength 12
+    sec_usr_pwd VARCHAR(60) NOT NULL,
     
     -- User First Name (corresponds to SEC-USR-FNAME)
     sec_usr_fname VARCHAR(20),
@@ -43,7 +45,7 @@ CREATE INDEX idx_user_security_type ON user_security(sec_usr_type);
 -- Add comments for documentation
 COMMENT ON TABLE user_security IS 'User security table - corresponds to COBOL USRSEC VSAM file';
 COMMENT ON COLUMN user_security.sec_usr_id IS 'User ID - Primary Key (max 8 characters)';
-COMMENT ON COLUMN user_security.sec_usr_pwd IS 'User Password (max 8 characters)';
+COMMENT ON COLUMN user_security.sec_usr_pwd IS 'User Password (BCrypt hashed, 60 characters)';
 COMMENT ON COLUMN user_security.sec_usr_fname IS 'User First Name (max 20 characters)';
 COMMENT ON COLUMN user_security.sec_usr_lname IS 'User Last Name (max 20 characters)';
 COMMENT ON COLUMN user_security.sec_usr_type IS 'User Type: A=Admin, U=User';

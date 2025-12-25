@@ -1,0 +1,1065 @@
+<!DOCTYPE html><html><head>
+      <title>01-program-inventory</title>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      
+      <link rel="stylesheet" href="file:////Users/peggyshi/.kiro/extensions/shd101wyy.markdown-preview-enhanced-0.8.20-universal/crossnote/dependencies/katex/katex.min.css">
+      
+      
+      <script type="text/javascript" src="file:////Users/peggyshi/.kiro/extensions/shd101wyy.markdown-preview-enhanced-0.8.20-universal/crossnote/dependencies/mermaid/mermaid.min.js" charset="UTF-8"></script>
+      
+      
+      <style>
+      code[class*=language-],pre[class*=language-]{color:#333;background:0 0;font-family:Consolas,"Liberation Mono",Menlo,Courier,monospace;text-align:left;white-space:pre;word-spacing:normal;word-break:normal;word-wrap:normal;line-height:1.4;-moz-tab-size:8;-o-tab-size:8;tab-size:8;-webkit-hyphens:none;-moz-hyphens:none;-ms-hyphens:none;hyphens:none}pre[class*=language-]{padding:.8em;overflow:auto;border-radius:3px;background:#f5f5f5}:not(pre)>code[class*=language-]{padding:.1em;border-radius:.3em;white-space:normal;background:#f5f5f5}.token.blockquote,.token.comment{color:#969896}.token.cdata{color:#183691}.token.doctype,.token.macro.property,.token.punctuation,.token.variable{color:#333}.token.builtin,.token.important,.token.keyword,.token.operator,.token.rule{color:#a71d5d}.token.attr-value,.token.regex,.token.string,.token.url{color:#183691}.token.atrule,.token.boolean,.token.code,.token.command,.token.constant,.token.entity,.token.number,.token.property,.token.symbol{color:#0086b3}.token.prolog,.token.selector,.token.tag{color:#63a35c}.token.attr-name,.token.class,.token.class-name,.token.function,.token.id,.token.namespace,.token.pseudo-class,.token.pseudo-element,.token.url-reference .token.variable{color:#795da3}.token.entity{cursor:help}.token.title,.token.title .token.punctuation{font-weight:700;color:#1d3e81}.token.list{color:#ed6a43}.token.inserted{background-color:#eaffea;color:#55a532}.token.deleted{background-color:#ffecec;color:#bd2c00}.token.bold{font-weight:700}.token.italic{font-style:italic}.language-json .token.property{color:#183691}.language-markup .token.tag .token.punctuation{color:#333}.language-css .token.function,code.language-css{color:#0086b3}.language-yaml .token.atrule{color:#63a35c}code.language-yaml{color:#183691}.language-ruby .token.function{color:#333}.language-markdown .token.url{color:#795da3}.language-makefile .token.symbol{color:#795da3}.language-makefile .token.variable{color:#183691}.language-makefile .token.builtin{color:#0086b3}.language-bash .token.keyword{color:#0086b3}pre[data-line]{position:relative;padding:1em 0 1em 3em}pre[data-line] .line-highlight-wrapper{position:absolute;top:0;left:0;background-color:transparent;display:block;width:100%}pre[data-line] .line-highlight{position:absolute;left:0;right:0;padding:inherit 0;margin-top:1em;background:hsla(24,20%,50%,.08);background:linear-gradient(to right,hsla(24,20%,50%,.1) 70%,hsla(24,20%,50%,0));pointer-events:none;line-height:inherit;white-space:pre}pre[data-line] .line-highlight:before,pre[data-line] .line-highlight[data-end]:after{content:attr(data-start);position:absolute;top:.4em;left:.6em;min-width:1em;padding:0 .5em;background-color:hsla(24,20%,50%,.4);color:#f4f1ef;font:bold 65%/1.5 sans-serif;text-align:center;vertical-align:.3em;border-radius:999px;text-shadow:none;box-shadow:0 1px #fff}pre[data-line] .line-highlight[data-end]:after{content:attr(data-end);top:auto;bottom:.4em}html body{font-family:'Helvetica Neue',Helvetica,'Segoe UI',Arial,freesans,sans-serif;font-size:16px;line-height:1.6;color:#333;background-color:#fff;overflow:initial;box-sizing:border-box;word-wrap:break-word}html body>:first-child{margin-top:0}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{line-height:1.2;margin-top:1em;margin-bottom:16px;color:#000}html body h1{font-size:2.25em;font-weight:300;padding-bottom:.3em}html body h2{font-size:1.75em;font-weight:400;padding-bottom:.3em}html body h3{font-size:1.5em;font-weight:500}html body h4{font-size:1.25em;font-weight:600}html body h5{font-size:1.1em;font-weight:600}html body h6{font-size:1em;font-weight:600}html body h1,html body h2,html body h3,html body h4,html body h5{font-weight:600}html body h5{font-size:1em}html body h6{color:#5c5c5c}html body strong{color:#000}html body del{color:#5c5c5c}html body a:not([href]){color:inherit;text-decoration:none}html body a{color:#08c;text-decoration:none}html body a:hover{color:#00a3f5;text-decoration:none}html body img{max-width:100%}html body>p{margin-top:0;margin-bottom:16px;word-wrap:break-word}html body>ol,html body>ul{margin-bottom:16px}html body ol,html body ul{padding-left:2em}html body ol.no-list,html body ul.no-list{padding:0;list-style-type:none}html body ol ol,html body ol ul,html body ul ol,html body ul ul{margin-top:0;margin-bottom:0}html body li{margin-bottom:0}html body li.task-list-item{list-style:none}html body li>p{margin-top:0;margin-bottom:0}html body .task-list-item-checkbox{margin:0 .2em .25em -1.8em;vertical-align:middle}html body .task-list-item-checkbox:hover{cursor:pointer}html body blockquote{margin:16px 0;font-size:inherit;padding:0 15px;color:#5c5c5c;background-color:#f0f0f0;border-left:4px solid #d6d6d6}html body blockquote>:first-child{margin-top:0}html body blockquote>:last-child{margin-bottom:0}html body hr{height:4px;margin:32px 0;background-color:#d6d6d6;border:0 none}html body table{margin:10px 0 15px 0;border-collapse:collapse;border-spacing:0;display:block;width:100%;overflow:auto;word-break:normal;word-break:keep-all}html body table th{font-weight:700;color:#000}html body table td,html body table th{border:1px solid #d6d6d6;padding:6px 13px}html body dl{padding:0}html body dl dt{padding:0;margin-top:16px;font-size:1em;font-style:italic;font-weight:700}html body dl dd{padding:0 16px;margin-bottom:16px}html body code{font-family:Menlo,Monaco,Consolas,'Courier New',monospace;font-size:.85em;color:#000;background-color:#f0f0f0;border-radius:3px;padding:.2em 0}html body code::after,html body code::before{letter-spacing:-.2em;content:'\00a0'}html body pre>code{padding:0;margin:0;word-break:normal;white-space:pre;background:0 0;border:0}html body .highlight{margin-bottom:16px}html body .highlight pre,html body pre{padding:1em;overflow:auto;line-height:1.45;border:#d6d6d6;border-radius:3px}html body .highlight pre{margin-bottom:0;word-break:normal}html body pre code,html body pre tt{display:inline;max-width:initial;padding:0;margin:0;overflow:initial;line-height:inherit;word-wrap:normal;background-color:transparent;border:0}html body pre code:after,html body pre code:before,html body pre tt:after,html body pre tt:before{content:normal}html body blockquote,html body dl,html body ol,html body p,html body pre,html body ul{margin-top:0;margin-bottom:16px}html body kbd{color:#000;border:1px solid #d6d6d6;border-bottom:2px solid #c7c7c7;padding:2px 4px;background-color:#f0f0f0;border-radius:3px}@media print{html body{background-color:#fff}html body h1,html body h2,html body h3,html body h4,html body h5,html body h6{color:#000;page-break-after:avoid}html body blockquote{color:#5c5c5c}html body pre{page-break-inside:avoid}html body table{display:table}html body img{display:block;max-width:100%;max-height:100%}html body code,html body pre{word-wrap:break-word;white-space:pre}}.markdown-preview{width:100%;height:100%;box-sizing:border-box}.markdown-preview ul{list-style:disc}.markdown-preview ul ul{list-style:circle}.markdown-preview ul ul ul{list-style:square}.markdown-preview ol{list-style:decimal}.markdown-preview ol ol,.markdown-preview ul ol{list-style-type:lower-roman}.markdown-preview ol ol ol,.markdown-preview ol ul ol,.markdown-preview ul ol ol,.markdown-preview ul ul ol{list-style-type:lower-alpha}.markdown-preview .newpage,.markdown-preview .pagebreak{page-break-before:always}.markdown-preview pre.line-numbers{position:relative;padding-left:3.8em;counter-reset:linenumber}.markdown-preview pre.line-numbers>code{position:relative}.markdown-preview pre.line-numbers .line-numbers-rows{position:absolute;pointer-events:none;top:1em;font-size:100%;left:0;width:3em;letter-spacing:-1px;border-right:1px solid #999;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none}.markdown-preview pre.line-numbers .line-numbers-rows>span{pointer-events:none;display:block;counter-increment:linenumber}.markdown-preview pre.line-numbers .line-numbers-rows>span:before{content:counter(linenumber);color:#999;display:block;padding-right:.8em;text-align:right}.markdown-preview .mathjax-exps .MathJax_Display{text-align:center!important}.markdown-preview:not([data-for=preview]) .code-chunk .code-chunk-btn-group{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .status{display:none}.markdown-preview:not([data-for=preview]) .code-chunk .output-div{margin-bottom:16px}.markdown-preview .md-toc{padding:0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link div,.markdown-preview .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}.markdown-preview .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}.scrollbar-style::-webkit-scrollbar{width:8px}.scrollbar-style::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}.scrollbar-style::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode]){position:relative;width:100%;height:100%;top:0;left:0;margin:0;padding:0;overflow:auto}html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{position:relative;top:0;min-height:100vh}@media screen and (min-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em calc(50% - 457px + 2em)}}@media screen and (max-width:914px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode]) .markdown-preview{font-size:14px!important;padding:1em}}@media print{html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{display:none}}html body[for=html-export]:not([data-presentation-mode]) #sidebar-toc-btn{position:fixed;bottom:8px;left:8px;font-size:28px;cursor:pointer;color:inherit;z-index:99;width:32px;text-align:center;opacity:.4}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] #sidebar-toc-btn{opacity:1}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc{position:fixed;top:0;left:0;width:300px;height:100%;padding:32px 0 48px 0;font-size:14px;box-shadow:0 0 4px rgba(150,150,150,.33);box-sizing:border-box;overflow:auto;background-color:inherit}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar{width:8px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-track{border-radius:10px;background-color:transparent}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc::-webkit-scrollbar-thumb{border-radius:5px;background-color:rgba(150,150,150,.66);border:4px solid rgba(150,150,150,.66);background-clip:content-box}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc a{text-decoration:none}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc{padding:0 16px}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link{display:inline;padding:.25rem 0}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link div,html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper .md-toc-link p{display:inline}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .md-sidebar-toc .md-toc .md-toc-link-wrapper.highlighted .md-toc-link{font-weight:800}html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{left:300px;width:calc(100% - 300px);padding:2em calc(50% - 457px - 300px / 2);margin:0;box-sizing:border-box}@media screen and (max-width:1274px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{padding:2em}}@media screen and (max-width:450px){html body[for=html-export]:not([data-presentation-mode])[html-show-sidebar-toc] .markdown-preview{width:100%}}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .markdown-preview{left:50%;transform:translateX(-50%)}html body[for=html-export]:not([data-presentation-mode]):not([html-show-sidebar-toc]) .md-sidebar-toc{display:none}
+/* Please visit the URL below for more information: */
+/*   https://shd101wyy.github.io/markdown-preview-enhanced/#/customize-css */
+
+      </style>
+      <!-- The content below will be included at the end of the <head> element. --><script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    // your code here
+  });
+</script></head><body for="html-export">
+    
+    
+      <div class="crossnote markdown-preview  ">
+      
+<h1 id="第一階段程式模組清單與相依關係">第一階段:程式模組清單與相依關係 </h1>
+<h2 id="1-線上交易程式清單">1. 線上交易程式清單 </h2>
+<table>
+<thead>
+<tr>
+<th>交易代碼</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>存取的檔案/資料表</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CC00</td>
+<td>COSGN00C</td>
+<td>使用者登入驗證</td>
+<td>COMEN01C</td>
+<td>COSGN00, CSUSR01Y, CSDAT01Y</td>
+<td>USRSEC</td>
+<td>驗證使用者帳號密碼,根據使用者類型轉向主選單或管理選單</td>
+</tr>
+<tr>
+<td>CM00</td>
+<td>COMEN01C</td>
+<td>主選單畫面</td>
+<td>-</td>
+<td>COMEN01, COMEN02Y, CSDAT01Y</td>
+<td>-</td>
+<td>根據使用者權限顯示選單選項</td>
+</tr>
+<tr>
+<td>CA00</td>
+<td>COADM01C</td>
+<td>管理者選單</td>
+<td>-</td>
+<td>COADM01, COADM02Y, CSDAT01Y</td>
+<td>-</td>
+<td>管理者功能選單,包含使用者管理與交易類型管理</td>
+</tr>
+<tr>
+<td>CAVW</td>
+<td>COACTVWC</td>
+<td>帳戶查詢</td>
+<td>-</td>
+<td>COACTVW, CVACT01Y, CSDAT01Y</td>
+<td>ACCTDAT</td>
+<td>查詢並顯示帳戶詳細資訊</td>
+</tr>
+<tr>
+<td>CAUP</td>
+<td>COACTUPC</td>
+<td>帳戶更新</td>
+<td>-</td>
+<td>COACTUP, CVACT01Y, CSDAT01Y</td>
+<td>ACCTDAT</td>
+<td>更新帳戶資訊(信用額度、狀態等)</td>
+</tr>
+<tr>
+<td>CCLI</td>
+<td>COCRDLIC</td>
+<td>信用卡清單</td>
+<td>-</td>
+<td>COCRDLI, CVACT02Y, CVACT03Y, CSDAT01Y</td>
+<td>CARDDAT, CCXREF</td>
+<td>顯示信用卡清單,支援分頁瀏覽</td>
+</tr>
+<tr>
+<td>CCDL</td>
+<td>COCRDSLC</td>
+<td>信用卡查詢</td>
+<td>-</td>
+<td>COCRDSL, CVACT02Y, CVACT03Y, CSDAT01Y</td>
+<td>CARDDAT, CCXREF, ACCTDAT</td>
+<td>依卡號或帳號查詢信用卡資訊</td>
+</tr>
+<tr>
+<td>CCUP</td>
+<td>COCRDUPC</td>
+<td>信用卡更新</td>
+<td>-</td>
+<td>COCRDUP, CVACT02Y, CSDAT01Y</td>
+<td>CARDDAT</td>
+<td>更新信用卡資訊(狀態、到期日等)</td>
+</tr>
+<tr>
+<td>CT00</td>
+<td>COTRN00C</td>
+<td>交易清單</td>
+<td>-</td>
+<td>COTRN00, CVTRA05Y, CSDAT01Y</td>
+<td>TRANSACT</td>
+<td>顯示交易記錄清單,支援分頁與篩選</td>
+</tr>
+<tr>
+<td>CT01</td>
+<td>COTRN01C</td>
+<td>交易查詢</td>
+<td>-</td>
+<td>COTRN01, CVTRA05Y, CSDAT01Y</td>
+<td>TRANSACT</td>
+<td>查詢單筆交易詳細資訊</td>
+</tr>
+<tr>
+<td>CT02</td>
+<td>COTRN02C</td>
+<td>交易新增</td>
+<td>CSUTLDTC</td>
+<td>COTRN02, CVTRA05Y, CVTRA07Y, CSDAT01Y</td>
+<td>TRANSACT, CARDDAT, ACCTDAT</td>
+<td>新增交易記錄,呼叫 CSUTLDTC 進行日期轉換</td>
+</tr>
+<tr>
+<td>CR00</td>
+<td>CORPT00C</td>
+<td>交易報表</td>
+<td>-</td>
+<td>CORPT00, CSDAT01Y</td>
+<td>-</td>
+<td>提交批次報表作業(TRANREPT)</td>
+</tr>
+<tr>
+<td>CB00</td>
+<td>COBIL00C</td>
+<td>帳單付款</td>
+<td>CBACT01C, CBACT02C, CBACT03C</td>
+<td>COBIL00, CVACT01Y, CSDAT01Y</td>
+<td>ACCTDAT, TRANSACT</td>
+<td>處理帳單付款,呼叫多個批次程式進行計算</td>
+</tr>
+<tr>
+<td>CU00</td>
+<td>COUSR00C</td>
+<td>使用者清單</td>
+<td>-</td>
+<td>COUSR00, CSUSR01Y, CSDAT01Y</td>
+<td>USRSEC</td>
+<td>顯示使用者清單,支援分頁瀏覽</td>
+</tr>
+<tr>
+<td>CU01</td>
+<td>COUSR01C</td>
+<td>新增使用者</td>
+<td>-</td>
+<td>COUSR01, CSUSR01Y, CSDAT01Y</td>
+<td>USRSEC</td>
+<td>新增使用者帳號</td>
+</tr>
+<tr>
+<td>CU02</td>
+<td>COUSR02C</td>
+<td>更新使用者</td>
+<td>-</td>
+<td>COUSR02, CSUSR01Y, CSDAT01Y</td>
+<td>USRSEC</td>
+<td>更新使用者資訊</td>
+</tr>
+<tr>
+<td>CU03</td>
+<td>COUSR03C</td>
+<td>刪除使用者</td>
+<td>-</td>
+<td>COUSR03, CSUSR01Y, CSDAT01Y</td>
+<td>USRSEC</td>
+<td>刪除使用者帳號</td>
+</tr>
+</tbody>
+</table>
+<h3 id="選配模組---db2-交易類型管理">選配模組 - DB2 交易類型管理 </h3>
+<table>
+<thead>
+<tr>
+<th>交易代碼</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>存取的檔案/資料表</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CTTU</td>
+<td>COTRTUPC</td>
+<td>交易類型新增/修改</td>
+<td>-</td>
+<td>COTRTUP, CSDB2RPY, CSDAT01Y</td>
+<td>TRANTYPE (DB2)</td>
+<td>使用 EXEC SQL INSERT/UPDATE 維護交易類型</td>
+</tr>
+<tr>
+<td>CTLI</td>
+<td>COTRTLIC</td>
+<td>交易類型清單/刪除</td>
+<td>-</td>
+<td>COTRTLI, CSDB2RPY, CSDAT01Y</td>
+<td>TRANTYPE (DB2)</td>
+<td>使用 CURSOR 查詢,支援 DELETE 操作</td>
+</tr>
+</tbody>
+</table>
+<h3 id="選配模組---mq-整合">選配模組 - MQ 整合 </h3>
+<table>
+<thead>
+<tr>
+<th>交易代碼</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>存取的檔案/資料表</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CDRD</td>
+<td>CODATE01</td>
+<td>系統日期查詢(MQ)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>透過 MQ 查詢系統日期,展示 Request-Reply 模式</td>
+</tr>
+<tr>
+<td>CDRA</td>
+<td>COACCT01</td>
+<td>帳戶查詢(MQ)</td>
+<td>-</td>
+<td>CVACT01Y</td>
+<td>ACCTDAT</td>
+<td>透過 MQ 查詢帳戶資訊,展示 Request-Reply 模式</td>
+</tr>
+</tbody>
+</table>
+<h3 id="選配模組---ims-db2-mq-授權管理">選配模組 - IMS-DB2-MQ 授權管理 </h3>
+<table>
+<thead>
+<tr>
+<th>交易代碼</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>存取的檔案/資料表</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPVS</td>
+<td>COPAUS0C</td>
+<td>待授權交易摘要</td>
+<td>-</td>
+<td>COPAU00, CIPAUSMY</td>
+<td>IMS DB (CUSTOMER, ACCOUNT)</td>
+<td>讀取 IMS 資料庫顯示待授權交易</td>
+</tr>
+<tr>
+<td>CPVD</td>
+<td>COPAUS1C</td>
+<td>待授權交易明細</td>
+<td>-</td>
+<td>COPAU01, CIPAUDTY</td>
+<td>IMS DB, AUTHFRDS (DB2)</td>
+<td>更新 IMS 並新增記錄至 DB2</td>
+</tr>
+<tr>
+<td>CP00</td>
+<td>COPAUA0C</td>
+<td>授權請求處理</td>
+<td>-</td>
+<td>CCPAURQY, CCPAURLY</td>
+<td>IMS DB, MQ</td>
+<td>MQ 觸發程式,處理授權請求與回應</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="2-批次程式清單">2. 批次程式清單 </h2>
+<table>
+<thead>
+<tr>
+<th>Job 名稱</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>輸入檔案</th>
+<th>輸出檔案</th>
+<th>執行頻率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DUSRSECJ</td>
+<td>IEBGENER</td>
+<td>初始載入使用者安全檔</td>
+<td>-</td>
+<td>-</td>
+<td><a href="http://USRSEC.PS">USRSEC.PS</a></td>
+<td>USRSEC.VSAM</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>ACCTFILE</td>
+<td>IDCAMS</td>
+<td>重建帳戶主檔</td>
+<td>-</td>
+<td>CVACT01Y</td>
+<td><a href="http://ACCTDATA.PS">ACCTDATA.PS</a></td>
+<td>ACCTDATA.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>CARDFILE</td>
+<td>IDCAMS</td>
+<td>重建信用卡主檔</td>
+<td>-</td>
+<td>CVACT02Y</td>
+<td><a href="http://CARDDATA.PS">CARDDATA.PS</a></td>
+<td>CARDDATA.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>CUSTFILE</td>
+<td>IDCAMS</td>
+<td>重建客戶主檔</td>
+<td>-</td>
+<td>CVCUS01Y</td>
+<td><a href="http://CUSTDATA.PS">CUSTDATA.PS</a></td>
+<td>CUSTDATA.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>XREFFILE</td>
+<td>IDCAMS</td>
+<td>重建卡片交叉參照檔</td>
+<td>-</td>
+<td>CVACT03Y</td>
+<td><a href="http://CARDXREF.PS">CARDXREF.PS</a></td>
+<td>CARDXREF.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>TRANFILE</td>
+<td>IDCAMS</td>
+<td>載入交易主檔</td>
+<td>-</td>
+<td>CVTRA05Y</td>
+<td>DALYTRAN.PS.INIT</td>
+<td>TRANSACT.VSAM</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>DISCGRP</td>
+<td>IDCAMS</td>
+<td>載入揭露群組檔</td>
+<td>-</td>
+<td>CVTRA02Y</td>
+<td><a href="http://DISCGRP.PS">DISCGRP.PS</a></td>
+<td>DISCGRP.VSAM</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>TCATBALF</td>
+<td>IDCAMS</td>
+<td>載入交易分類餘額檔</td>
+<td>-</td>
+<td>CVTRA01Y</td>
+<td><a href="http://TCATBALF.PS">TCATBALF.PS</a></td>
+<td>TCATBALF.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>TRANCATG</td>
+<td>IDCAMS</td>
+<td>載入交易分類類型檔</td>
+<td>-</td>
+<td>CVTRA04Y</td>
+<td><a href="http://TRANCATG.PS">TRANCATG.PS</a></td>
+<td>TRANCATG.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>TRANTYPE</td>
+<td>IDCAMS</td>
+<td>載入交易類型檔</td>
+<td>-</td>
+<td>CVTRA03Y</td>
+<td><a href="http://TRANTYPE.PS">TRANTYPE.PS</a></td>
+<td>TRANTYPE.VSAM</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>POSTTRAN</td>
+<td>CBTRN02C</td>
+<td>每日交易過帳處理</td>
+<td>CBTRN01C</td>
+<td>CVTRA05Y, CVTRA06Y, CVACT01Y</td>
+<td><a href="http://DALYTRAN.PS">DALYTRAN.PS</a></td>
+<td>TRANSACT.VSAM, ACCTDAT</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>INTCALC</td>
+<td>CBACT04C</td>
+<td>利息計算與入帳</td>
+<td>-</td>
+<td>CVACT01Y, CVTRA05Y</td>
+<td>ACCTDAT, TRANSACT.VSAM</td>
+<td>ACCTDAT, TRANSACT.VSAM</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>TRANBKP</td>
+<td>IDCAMS</td>
+<td>備份交易主檔</td>
+<td>-</td>
+<td>CVTRA05Y</td>
+<td>TRANSACT.VSAM</td>
+<td>TRANSACT.BACKUP</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>COMBTRAN</td>
+<td>SORT</td>
+<td>合併交易檔案</td>
+<td>-</td>
+<td>-</td>
+<td>TRANSACT.VSAM, <a href="http://DALYTRAN.PS">DALYTRAN.PS</a></td>
+<td>TRANSACT.COMBINED</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>CREASTMT</td>
+<td>CBSTM03A</td>
+<td>產生交易對帳單</td>
+<td>CBSTM03B</td>
+<td>CVTRA05Y, CVACT01Y, COSTM01</td>
+<td>TRANSACT.VSAM, ACCTDAT</td>
+<td>STATEMENT.OUT</td>
+<td>Monthly</td>
+</tr>
+<tr>
+<td>TRANREPT</td>
+<td>CBTRN03C</td>
+<td>交易報表產生</td>
+<td>-</td>
+<td>CVTRA05Y</td>
+<td>TRANSACT.VSAM</td>
+<td>TRANREPT.OUT</td>
+<td>On-demand</td>
+</tr>
+<tr>
+<td>TRANIDX</td>
+<td>IDCAMS</td>
+<td>定義交易檔 AIX</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>TRANSACT.AIX</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>CLOSEFIL</td>
+<td>IEFBR14</td>
+<td>關閉 CICS 檔案</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>維護時</td>
+</tr>
+<tr>
+<td>OPENFIL</td>
+<td>IEFBR14</td>
+<td>開啟 CICS 檔案</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>維護後</td>
+</tr>
+<tr>
+<td>DEFGDGB</td>
+<td>IDCAMS</td>
+<td>定義 GDG Base</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>WAITSTEP</td>
+<td>COBSWAIT</td>
+<td>等待指定時間</td>
+<td>MVSWAIT (ASM)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>測試用</td>
+</tr>
+<tr>
+<td>CBEXPORT</td>
+<td>CBEXPORT</td>
+<td>匯出資料</td>
+<td>-</td>
+<td>CVEXPORT</td>
+<td>ACCTDAT, CARDDAT, CUSTDAT</td>
+<td><a href="http://EXPORT.DATA.PS">EXPORT.DATA.PS</a></td>
+<td>On-demand</td>
+</tr>
+<tr>
+<td>CBIMPORT</td>
+<td>CBIMPORT</td>
+<td>匯入資料</td>
+<td>-</td>
+<td>CVEXPORT</td>
+<td><a href="http://EXPORT.DATA.PS">EXPORT.DATA.PS</a></td>
+<td>ACCTDAT, CARDDAT, CUSTDAT</td>
+<td>On-demand</td>
+</tr>
+</tbody>
+</table>
+<h3 id="選配模組---db2-交易類型管理-1">選配模組 - DB2 交易類型管理 </h3>
+<table>
+<thead>
+<tr>
+<th>Job 名稱</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>輸入檔案</th>
+<th>輸出檔案</th>
+<th>執行頻率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CREADB21</td>
+<td>DSNTEP4</td>
+<td>建立 DB2 資料庫與資料表</td>
+<td>-</td>
+<td>-</td>
+<td>DDL Scripts</td>
+<td>-</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>TRANEXTR</td>
+<td>DSNTIAUL</td>
+<td>從 DB2 擷取交易類型資料</td>
+<td>-</td>
+<td>-</td>
+<td>TRANTYPE (DB2)</td>
+<td><a href="http://TRANTYPE.PS">TRANTYPE.PS</a>, <a href="http://TRANCATG.PS">TRANCATG.PS</a></td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>MNTTRDB2</td>
+<td>COBTUPDT</td>
+<td>維護交易類型資料表</td>
+<td>-</td>
+<td>-</td>
+<td>Control File</td>
+<td>TRANTYPE (DB2)</td>
+<td>On-demand</td>
+</tr>
+<tr>
+<td>DEFGDGD</td>
+<td>IDCAMS</td>
+<td>定義 DB2 相關 GDG Base</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>初始化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="選配模組---ims-db2-mq-授權管理-1">選配模組 - IMS-DB2-MQ 授權管理 </h3>
+<table>
+<thead>
+<tr>
+<th>Job 名稱</th>
+<th>程式名稱</th>
+<th>功能說明</th>
+<th>呼叫的程式</th>
+<th>使用的 Copybook</th>
+<th>輸入檔案</th>
+<th>輸出檔案</th>
+<th>執行頻率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CBPAUP0J</td>
+<td>CBPAUP0C</td>
+<td>清除過期授權記錄</td>
+<td>-</td>
+<td>CIPAUDTY</td>
+<td>IMS DB (AUTHREQ)</td>
+<td>-</td>
+<td>Daily</td>
+</tr>
+<tr>
+<td>LOADPADB</td>
+<td>PAUDBLOD</td>
+<td>載入授權資料至 DB2</td>
+<td>-</td>
+<td>-</td>
+<td>IMS DB</td>
+<td>AUTHFRDS (DB2)</td>
+<td>初始化</td>
+</tr>
+<tr>
+<td>UNLDPADB</td>
+<td>PAUDBUNL</td>
+<td>從 DB2 卸載授權資料</td>
+<td>-</td>
+<td>-</td>
+<td>AUTHFRDS (DB2)</td>
+<td>Flat File</td>
+<td>On-demand</td>
+</tr>
+<tr>
+<td>DBPAUTP0</td>
+<td>-</td>
+<td>定義 IMS 資料庫</td>
+<td>-</td>
+<td>-</td>
+<td>DBD/PSB</td>
+<td>-</td>
+<td>初始化</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="3-共用程式模組">3. 共用程式模組 </h2>
+<table>
+<thead>
+<tr>
+<th>程式名稱</th>
+<th>類型</th>
+<th>功能說明</th>
+<th>被呼叫的交易/程式</th>
+<th>使用的 Copybook</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CBTRN01C</td>
+<td>Batch</td>
+<td>每日交易檔過帳處理</td>
+<td>CBTRN02C (POSTTRAN Job)</td>
+<td>CVTRA06Y</td>
+<td>驗證並過帳每日交易至交易主檔,更新帳戶餘額</td>
+</tr>
+<tr>
+<td>CBACT01C</td>
+<td>Batch</td>
+<td>帳戶餘額計算</td>
+<td>COBIL00C</td>
+<td>CVACT01Y</td>
+<td>計算帳戶餘額</td>
+</tr>
+<tr>
+<td>CBACT02C</td>
+<td>Batch</td>
+<td>帳戶利息計算</td>
+<td>COBIL00C</td>
+<td>CVACT01Y</td>
+<td>計算利息金額</td>
+</tr>
+<tr>
+<td>CBACT03C</td>
+<td>Batch</td>
+<td>帳戶費用計算</td>
+<td>COBIL00C</td>
+<td>CVACT01Y</td>
+<td>計算各項費用</td>
+</tr>
+<tr>
+<td>CBCUS01C</td>
+<td>Batch</td>
+<td>客戶資料處理</td>
+<td>-</td>
+<td>CVCUS01Y</td>
+<td>客戶資料驗證與處理</td>
+</tr>
+<tr>
+<td>CSUTLDTC</td>
+<td>Utility</td>
+<td>日期轉換工具</td>
+<td>CORPT00C, COTRN02C</td>
+<td>CSUTLDWY, CSUTLDPY</td>
+<td>日期格式轉換與驗證</td>
+</tr>
+<tr>
+<td>CBSTM03B</td>
+<td>Batch</td>
+<td>對帳單明細產生</td>
+<td>CBSTM03A</td>
+<td>CVTRA05Y, COSTM01</td>
+<td>產生對帳單明細行</td>
+</tr>
+<tr>
+<td>MVSWAIT</td>
+<td>ASM</td>
+<td>等待控制</td>
+<td>COBSWAIT</td>
+<td>-</td>
+<td>Assembler 程式,提供等待功能</td>
+</tr>
+<tr>
+<td>COBDATFT</td>
+<td>ASM</td>
+<td>日期格式轉換</td>
+<td>多個程式</td>
+<td>-</td>
+<td>Assembler 程式,日期格式轉換</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-程式相依關係圖">4. 程式相依關係圖 </h2>
+<h3 id="41-線上交易流程">4.1 線上交易流程 </h3>
+<div class="mermaid">graph TD
+    A["CC00: COSGN00C 登入"] --&gt; B{"使用者類型"}
+    B --&gt;|"一般使用者"| C["CM00: COMEN01C 主選單"]
+    B --&gt;|"管理者"| D["CA00: COADM01C 管理選單"]
+    
+    C --&gt; E["CAVW: COACTVWC 帳戶查詢"]
+    C --&gt; F["CAUP: COACTUPC 帳戶更新"]
+    C --&gt; G["CCLI: COCRDLIC 信用卡清單"]
+    C --&gt; H["CT00: COTRN00C 交易清單"]
+    C --&gt; I["CR00: CORPT00C 交易報表"]
+    C --&gt; J["CB00: COBIL00C 帳單付款"]
+    
+    G --&gt; K["CCDL: COCRDSLC 信用卡查詢"]
+    G --&gt; L["CCUP: COCRDUPC 信用卡更新"]
+    
+    H --&gt; M["CT01: COTRN01C 交易查詢"]
+    H --&gt; N["CT02: COTRN02C 交易新增"]
+    
+    N --&gt; O["CBTRN01C 交易驗證"]
+    
+    J --&gt; P["CBACT01C 餘額計算"]
+    J --&gt; Q["CBACT02C 利息計算"]
+    J --&gt; R["CBACT03C 費用計算"]
+    
+    D --&gt; S["CU00: COUSR00C 使用者清單"]
+    S --&gt; T["CU01: COUSR01C 新增使用者"]
+    S --&gt; U["CU02: COUSR02C 更新使用者"]
+    S --&gt; V["CU03: COUSR03C 刪除使用者"]
+    
+    D --&gt; W["CTTU: COTRTUPC 交易類型維護"]
+    D --&gt; X["CTLI: COTRTLIC 交易類型清單"]
+    
+    style A fill:#e1f5ff
+    style C fill:#fff4e1
+    style D fill:#ffe1e1
+    style W fill:#e1ffe1
+    style X fill:#e1ffe1
+</div><h3 id="42-資料存取關係">4.2 資料存取關係 </h3>
+<div class="mermaid">graph LR
+    A[COSGN00C] --&gt; B[(USRSEC)]
+    
+    C[COACTVWC] --&gt; D[(ACCTDAT)]
+    E[COACTUPC] --&gt; D
+    
+    F[COCRDLIC] --&gt; G[(CARDDAT)]
+    F --&gt; H[(CCXREF)]
+    I[COCRDSLC] --&gt; G
+    I --&gt; H
+    I --&gt; D
+    J[COCRDUPC] --&gt; G
+    
+    K[COTRN00C] --&gt; L[(TRANSACT)]
+    M[COTRN01C] --&gt; L
+    N[COTRN02C] --&gt; L
+    N --&gt; G
+    N --&gt; D
+    
+    O[COBIL00C] --&gt; D
+    O --&gt; L
+    
+    P[COUSR00C] --&gt; B
+    Q[COUSR01C] --&gt; B
+    R[COUSR02C] --&gt; B
+    S[COUSR03C] --&gt; B
+    
+    T[COTRTUPC] --&gt; U[DB2: TRANTYPE]
+    V[COTRTLIC] --&gt; U
+    
+    W[COPAUS0C] --&gt; X[IMS: CUSTOMER]
+    W --&gt; Y[IMS: ACCOUNT]
+    Z[COPAUS1C] --&gt; X
+    Z --&gt; Y
+    Z --&gt; AA[DB2: AUTHFRDS]
+    
+    style B fill:#ffd700
+    style D fill:#ffd700
+    style G fill:#ffd700
+    style H fill:#ffd700
+    style L fill:#ffd700
+    style U fill:#90ee90
+    style X fill:#87ceeb
+    style Y fill:#87ceeb
+    style AA fill:#90ee90
+</div><h3 id="43-批次處理流程">4.3 批次處理流程 </h3>
+<div class="mermaid">graph TD
+    A["CLOSEFIL 關閉檔案"] --&gt; B["ACCTFILE 重建帳戶檔"]
+    A --&gt; C["CARDFILE 重建信用卡檔"]
+    A --&gt; D["CUSTFILE 重建客戶檔"]
+    A --&gt; E["XREFFILE 重建交叉參照檔"]
+    
+    F["TRANEXTR 擷取 DB2 資料"] --&gt; G["TRANCATG 載入交易分類"]
+    F --&gt; H["TRANTYPE 載入交易類型"]
+    
+    I["TRANBKP 備份交易檔"] --&gt; J["POSTTRAN 交易過帳"]
+    
+    J --&gt; K["INTCALC 利息計算"]
+    K --&gt; L["COMBTRAN 合併交易"]
+    L --&gt; M["CREASTMT 產生對帳單"]
+    M --&gt; N["TRANIDX 建立索引"]
+    
+    B --&gt; O["OPENFIL 開啟檔案"]
+    C --&gt; O
+    D --&gt; O
+    E --&gt; O
+    G --&gt; O
+    H --&gt; O
+    N --&gt; O
+    
+    P["DUSRSECJ 初始化使用者"] --&gt; O
+    Q["DISCGRP 載入揭露群組"] --&gt; O
+    R["TCATBALF 載入分類餘額"] --&gt; O
+    
+    style A fill:#ffe1e1
+    style O fill:#e1ffe1
+    style J fill:#fff4e1
+    style M fill:#fff4e1
+</div><hr>
+<h2 id="5-分析說明">5. 分析說明 </h2>
+<h3 id="51-資訊來源">5.1 資訊來源 </h3>
+<ul>
+<li>交易代碼與程式對應: 從 CSD 檔案 (CARDDEMO.CSD) 的 DEFINE TRANSACTION 定義取得</li>
+<li>程式功能說明: 從 <a href="http://README.md">README.md</a> 的 Application Inventory 章節取得</li>
+<li>檔案存取關係: 從 <a href="http://README.md">README.md</a> 與 CSD 檔案的 FILE 定義推斷</li>
+<li>批次作業流程: 從 <a href="http://README.md">README.md</a> 的 Running Batch Jobs 章節取得</li>
+</ul>
+<h3 id="52-程式命名規則">5.2 程式命名規則 </h3>
+<ul>
+<li><strong>CO</strong>*: CICS 線上交易程式</li>
+<li><strong>CB</strong>*: 批次處理程式</li>
+<li><strong>CS</strong>*: 共用工具程式</li>
+<li><strong>Copybook 命名</strong>:
+<ul>
+<li><strong>CV</strong>*: VSAM 檔案記錄結構</li>
+<li><strong>CS</strong>*: 共用資料結構</li>
+<li><strong>CO</strong>*: BMS Map 結構</li>
+<li><strong>CC</strong>*: MQ 訊息結構</li>
+<li><strong>CI</strong>*: IMS 資料結構</li>
+</ul>
+</li>
+</ul>
+<h3 id="53-已確認項目">5.3 已確認項目 </h3>
+<h4 id="531-程式間呼叫關係">5.3.1 程式間呼叫關係 </h4>
+<p>經檢視程式碼後確認以下呼叫關係:</p>
+<p><strong>EXEC CICS XCTL (程式轉移)</strong></p>
+<ul>
+<li>COSGN00C → COADM01C (管理者登入後轉向)</li>
+<li>COSGN00C → COMEN01C (一般使用者登入後轉向)</li>
+<li>COMEN01C → 依選單選項動態轉向對應程式</li>
+<li>COACTVWC → 依功能鍵轉向其他程式</li>
+<li>COACTUPC → 依功能鍵轉向其他程式</li>
+<li>COCRDLIC → 依功能鍵轉向 COMEN01C 或其他信用卡功能</li>
+<li>COCRDSLC → 依功能鍵轉向其他程式</li>
+<li>COCRDUPC → 依功能鍵轉向其他程式</li>
+</ul>
+<p><strong>CALL 語句 (程式呼叫)</strong></p>
+<ul>
+<li>多個程式 → CSUTLDTC (日期轉換工具)</li>
+<li>多個程式 → COBDATFT (Assembler 日期格式轉換)</li>
+<li>COBSWAIT → MVSWAIT (Assembler 等待控制)</li>
+<li>多個程式 → CEE3ABD (異常終止處理)</li>
+<li>多個程式 → CEEDAYS (日期計算)</li>
+</ul>
+<h4 id="532-cbtrn01c-程式功能">5.3.2 CBTRN01C 程式功能 </h4>
+<p><strong>程式名稱</strong>: CBTRN01C.CBL<br>
+<strong>類型</strong>: 批次程式<br>
+<strong>功能</strong>: 每日交易檔過帳處理 (Post the records from daily transaction file)</p>
+<p><strong>處理邏輯</strong>:</p>
+<ol>
+<li>讀取每日交易檔 (DALYTRAN-FILE)</li>
+<li>驗證交易資料的完整性</li>
+<li>依序存取以下檔案進行資料驗證與更新:
+<ul>
+<li>CUSTOMER-FILE (客戶主檔) - 驗證客戶資料</li>
+<li>XREF-FILE (交叉參照檔) - 驗證卡號與帳號關聯</li>
+<li>CARD-FILE (信用卡主檔) - 驗證信用卡資料</li>
+<li>ACCOUNT-FILE (帳戶主檔) - 更新帳戶餘額</li>
+<li>TRANSACT-FILE (交易主檔) - 寫入交易記錄</li>
+</ul>
+</li>
+</ol>
+<p><strong>輸入檔案</strong>: DALYTRAN (每日交易檔)<br>
+<strong>輸出檔案</strong>: TRANFILE (交易主檔 VSAM)<br>
+<strong>更新檔案</strong>: ACCTFILE (帳戶主檔)<br>
+<strong>參照檔案</strong>: CUSTFILE, XREFFILE, CARDFILE</p>
+<p><strong>呼叫方式</strong>: 由批次作業 POSTTRAN 執行，未被其他線上程式直接呼叫</p>
+<h4 id="533-csutldtc-呼叫關係">5.3.3 CSUTLDTC 呼叫關係 </h4>
+<p><strong>程式名稱</strong>: CSUTLDTC<br>
+<strong>類型</strong>: 共用工具程式<br>
+<strong>功能</strong>: 日期轉換與驗證工具</p>
+<p><strong>被呼叫的程式</strong>:</p>
+<ol>
+<li>CORPT00C (交易報表程式)</li>
+<li>COTRN02C (交易新增程式)</li>
+<li>其他需要日期處理的程式</li>
+</ol>
+<p><strong>呼叫方式</strong>: <code>CALL 'CSUTLDTC' USING CSUTLDTC-DATE</code></p>
+<h4 id="534-mq-queue-名稱清單">5.3.4 MQ Queue 名稱清單 </h4>
+<p><strong>系統日期查詢 (CODATE01)</strong></p>
+<ul>
+<li>Input Queue: 由 CICS Trigger 動態取得 (MQTM-QNAME)</li>
+<li>Reply Queue: <code>CARD.DEMO.REPLY.DATE</code></li>
+<li>Error Queue: <code>CARD.DEMO.ERROR</code></li>
+</ul>
+<p><strong>帳戶資訊查詢 (COACCT01)</strong></p>
+<ul>
+<li>Input Queue: 由 CICS Trigger 動態取得 (MQTM-QNAME)</li>
+<li>Reply Queue: <code>CARD.DEMO.REPLY.ACCT</code></li>
+<li>Error Queue: <code>CARD.DEMO.ERROR</code></li>
+</ul>
+<p><strong>授權請求處理 (COPAUA0C)</strong></p>
+<ul>
+<li>Request Queue: 由 CICS Trigger 動態取得 (MQTM-QNAME)</li>
+<li>Reply Queue: 從請求訊息的 MQMD-REPLYTOQ 欄位動態取得</li>
+<li>處理模式: Request-Reply Pattern，支援動態回覆佇列</li>
+</ul>
+<p><strong>說明</strong>:</p>
+<ul>
+<li>Input/Request Queue 名稱由 MQ Trigger Monitor 在觸發時傳入</li>
+<li>Reply Queue 可以是固定名稱或從請求訊息中取得</li>
+<li>Error Queue 用於錯誤訊息的統一處理</li>
+</ul>
+<h3 id="54-選配模組識別">5.4 選配模組識別 </h3>
+<p>根據 <a href="http://README.md">README.md</a> 說明,以下為選配模組:</p>
+<ol>
+<li><strong>DB2 交易類型管理</strong>: COTRTUPC, COTRTLIC, COBTUPDT, TRANEXTR</li>
+<li><strong>MQ 整合</strong>: CODATE01, COACCT01</li>
+<li><strong>IMS-DB2-MQ 授權管理</strong>: COPAUS0C, COPAUS1C, COPAUA0C, CBPAUP0C</li>
+</ol>
+<hr>
+<h2 id="6-程式統計">6. 程式統計 </h2>
+<h3 id="61-線上交易程式">6.1 線上交易程式 </h3>
+<ul>
+<li>基本功能: 17 個交易</li>
+<li>DB2 選配: 2 個交易</li>
+<li>MQ 選配: 2 個交易</li>
+<li>IMS-DB2-MQ 選配: 3 個交易</li>
+<li><strong>總計: 24 個線上交易</strong></li>
+</ul>
+<h3 id="62-批次程式">6.2 批次程式 </h3>
+<ul>
+<li>基本功能: 22 個 Job</li>
+<li>DB2 選配: 4 個 Job</li>
+<li>IMS-DB2-MQ 選配: 4 個 Job</li>
+<li><strong>總計: 30 個批次作業</strong></li>
+</ul>
+<h3 id="63-共用程式">6.3 共用程式 </h3>
+<ul>
+<li>批次共用程式: 7 個</li>
+<li>工具程式: 2 個</li>
+<li>Assembler 程式: 2 個</li>
+<li><strong>總計: 11 個共用程式</strong></li>
+</ul>
+<hr>
+<p><strong>文件產生日期</strong>: 2025-12-01<br>
+<strong>最後更新日期</strong>: 2025-12-01<br>
+<strong>分析基準</strong>: CardDemo v1.0.0<br>
+<strong>資料來源</strong>: <a href="http://README.md">README.md</a>, CARDDEMO.CSD, 程式原始碼分析</p>
+
+      </div>
+      
+      
+    
+    
+    <script type="module">
+// TODO: If ZenUML gets integrated into mermaid in the future,
+//      we can remove the following lines.
+
+
+var MERMAID_CONFIG = ({"startOnLoad":false});
+if (typeof MERMAID_CONFIG !== 'undefined') {
+  MERMAID_CONFIG.startOnLoad = false
+  MERMAID_CONFIG.cloneCssStyles = false
+  MERMAID_CONFIG.theme = "default"
+}
+
+mermaid.initialize(MERMAID_CONFIG || {})
+if (typeof(window['Reveal']) !== 'undefined') {
+  function mermaidRevealHelper(event) {
+    var currentSlide = event.currentSlide
+    var diagrams = currentSlide.querySelectorAll('.mermaid')
+    for (var i = 0; i < diagrams.length; i++) {
+      var diagram = diagrams[i]
+      if (!diagram.hasAttribute('data-processed')) {
+        mermaid.init(null, diagram, ()=> {
+          Reveal.slide(event.indexh, event.indexv)
+        })
+      }
+    }
+  }
+  Reveal.addEventListener('slidetransitionend', mermaidRevealHelper)
+  Reveal.addEventListener('ready', mermaidRevealHelper)
+  await mermaid.run({
+    nodes: document.querySelectorAll('.mermaid')
+  })
+} else {
+  await mermaid.run({
+    nodes: document.querySelectorAll('.mermaid')
+  })
+}
+</script>
+    
+    
+    
+  
+    </body></html>
