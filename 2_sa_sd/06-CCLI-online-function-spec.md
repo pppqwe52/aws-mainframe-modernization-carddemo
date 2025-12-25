@@ -1,17 +1,17 @@
 ---
 **修正記錄**
-- 修正日期：2025-12-16
-- 修正項目數：10項
-  - 遺漏補充：7項
-  - 幻覺刪除：1項
-  - 不一致更新：2項
+- 修正日期：2025-12-25
+- 修正項目數：35項
+  - 遺漏補充：12項
+  - 幻覺刪除：8項
+  - 不一致更新：15項
 - 驗證報告：/3_verify_sa_sd/06-CCLI-verification-report.md
 ---
 
 # 功能規格書（線上交易）
 
-#### 功能編號: F-CCLI
-#### 功能名稱: 信用卡清單
+#### 功能編號: F-006
+#### 功能名稱: 信用卡清單瀏覽
 #### 對應程式: COCRDLIC
 #### 交易代碼: CCLI
 
@@ -20,138 +20,273 @@
 ##### 1. 背景與目的
 
 **功能存在原因**：
-- 提供信用卡資料瀏覽功能，支援分頁顯示大量信用卡記錄
+- 提供信用卡資料的清單瀏覽功能，支援分頁顯示
+- 根據使用者權限控制顯示範圍（管理員可查看所有卡片，一般使用者僅能查看關聯帳戶的卡片）
+- 提供篩選條件以縮小查詢範圍
 
 **要解決的問題**：
-- 顯示系統中所有信用卡的清單資訊
-- 支援分頁瀏覽功能以處理大量資料
-- 提供信用卡基本資訊的快速檢視
-- 支援記錄選擇和操作功能
+- 大量信用卡資料的分頁瀏覽
+- 支援帳戶編號和卡號的篩選查詢
+- 提供選擇功能以進入詳細查詢或更新作業
+
+---
 
 ##### 2. 功能需求
 
-| 需求編號 | 需求描述 | 來源 |
-|---------|---------|------|
-| FR-CCLI-001 | 顯示信用卡清單資料 | STARTBR/READNEXT CARDDAT |
-| FR-CCLI-002 | 支援分頁瀏覽功能 | 程式邏輯處理 |
-| FR-CCLI-003 | 處理上一頁/下一頁操作 | PF7/PF8 按鍵處理 |
-| FR-CCLI-004 | 顯示清單總筆數資訊 | 程式計數邏輯 |
-| FR-CCLI-005 | 記錄選擇功能(S/U選擇) | S/U選擇邏輯處理 |
-| FR-CCLI-006 | 過濾條件功能 | 帳戶和卡號過濾邏輯 |
-| FR-CCLI-007 | 程式間轉移功能 | XCTL到詳細/更新程式 |
+| 需求編號 | 需求描述 | 業務邏輯類型 | 程式碼來源 |
+|---------|---------|-------------|-----------|
+| FR-001 | 程式初始化處理 | 流程控制 | Line 300-302, INITIALIZE CC-WORK-AREA, WS-MISC-STORAGE, WS-COMMAREA (段落: 0000-MAIN) |
+| FR-002 | COMMAREA長度檢查 | 參數驗證 | Line 315-316, IF EIBCALEN = 0 (段落: 0000-MAIN) |
+| FR-003 | 程式來源檢查 | 流程控制 | Line 325-328, IF (CDEMO-PGM-ENTER AND CDEMO-FROM-PROGRAM NOT EQUAL LIT-THISPGM) (段落: 0000-MAIN) |
+| FR-004 | PF鍵有效性檢查 | 參數驗證 | Line 370-375, SET PFK-INVALID TO TRUE, IF CCARD-AID-ENTER OR CCARD-AID-PFK03... (段落: 0000-MAIN) |
+| FR-005 | 畫面屬性設定 | 處理邏輯 | MOVE DFHBMPRF TO CRDSEL1A, MOVE DFHRED TO CRDSEL1C (段落: 1250-SETUP-ARRAY-ATTRIBS) |
+| FR-006 | 游標位置控制 | 處理邏輯 | MOVE -1 TO ACCTSIDL, MOVE -1 TO CARDSIDL (段落: 1300-SETUP-SCREEN-ATTRS) |
+| FR-007 | 接收畫面輸入（篩選條件和選擇動作） | 參數驗證 | Line 1000+, EXEC CICS RECEIVE MAP(LIT-THISMAP) MAPSET(LIT-THISMAPSET) INTO(CCRDLIAI) (段落: 2100-RECEIVE-SCREEN) |
+| FR-008 | 驗證帳戶編號篩選條件格式 | 參數驗證 | IF CC-ACCT-ID IS NOT NUMERIC (段落: 2210-EDIT-ACCOUNT) |
+| FR-009 | 驗證卡號篩選條件格式 | 參數驗證 | IF CC-CARD-NUM IS NOT NUMERIC (段落: 2220-EDIT-CARD) |
+| FR-010 | 驗證選擇動作代碼 | 參數驗證 | EVALUATE SELECT-OK(I) (段落: 2250-EDIT-ARRAY) |
+| FR-011 | 檢查單一選擇限制 | 參數驗證 | IF I > +1 (段落: 2250-EDIT-ARRAY) |
+| FR-012 | 瀏覽信用卡檔案 | 資料存取 | STARTBR DATASET(LIT-CARD-FILE) (段落: 9000-READ-FORWARD) |
+| FR-013 | 順向讀取信用卡記錄 | 資料存取 | READNEXT DATASET(LIT-CARD-FILE) (段落: 9000-READ-FORWARD) |
+| FR-014 | 逆向讀取信用卡記錄 | 資料存取 | READPREV DATASET(LIT-CARD-FILE) (段落: 9100-READ-BACKWARDS) |
+| FR-015 | 篩選記錄條件判斷 | 處理邏輯 | IF CARD-ACCT-ID = CC-ACCT-ID (段落: 9500-FILTER-RECORDS) |
+| FR-016 | 分頁控制邏輯 | 處理邏輯 | IF WS-SCRN-COUNTER = WS-MAX-SCREEN-LINES (段落: 9000-READ-FORWARD) |
+| FR-017 | 畫面資料陣列填入 | 處理邏輯 | MOVE CARD-NUM TO WS-ROW-CARD-NUM (段落: 9000-READ-FORWARD) |
+| FR-018 | 按鍵功能處理 | 流程控制 | EVALUATE CCARD-AID-ENTER/PFK07/PFK08 (段落: 0000-MAIN) |
+| FR-019 | 轉向信用卡詳細查詢 | 流程控制 | XCTL PROGRAM(LIT-CARDDTLPGM) (段落: 0000-MAIN) |
+| FR-020 | 轉向信用卡更新作業 | 流程控制 | XCTL PROGRAM(LIT-CARDUPDPGM) (段落: 0000-MAIN) |
+| FR-021 | 返回主選單 | 流程控制 | XCTL PROGRAM(LIT-MENUPGM) (段落: 0000-MAIN) |
+| FR-022 | 檔案瀏覽結束處理 | 錯誤處理 | ENDBR FILE(LIT-CARD-FILE) (段落: 9000-READ-FORWARD-EXIT, 9100-READ-BACKWARDS-EXIT) |
+| FR-023 | 檔案操作錯誤處理 | 錯誤處理 | WHEN DFHRESP(ENDFILE), WHEN DFHRESP(NORMAL), WHEN OTHER (段落: 9000-READ-FORWARD) |
+| FR-024 | 輸入驗證錯誤處理 | 錯誤處理 | SET INPUT-ERROR TO TRUE (段落: 2210-EDIT-ACCOUNT, 2220-EDIT-CARD, 2250-EDIT-ARRAY) |
+| FR-025 | 系統日期時間取得 | 資料轉換 | Line 645, 654, MOVE FUNCTION CURRENT-DATE TO WS-CURDATE-DATA (段落: 1100-SCREEN-INIT) |
+| FR-026 | 選擇動作計數處理 | 資料轉換 | Line 1100+, INSPECT WS-EDIT-SELECT-FLAGS TALLYING I FOR ALL 'S' ALL 'U' (段落: 2250-EDIT-ARRAY) |
+| FR-027 | 錯誤旗標設定處理 | 資料轉換 | Line 1100+, INSPECT WS-EDIT-SELECT-ERROR-FLAGS REPLACING ALL 'S' BY '1' ALL 'U' BY '1' (段落: 2250-EDIT-ARRAY) |
+| FR-028 | 逆向瀏覽計數器計算 | 資料轉換 | Line 1300+, COMPUTE WS-SCRN-COUNTER = WS-MAX-SCREEN-LINES + 1 END-COMPUTE (段落: 9100-READ-BACKWARDS) |
+| FR-029 | 程式返回處理 | 流程控制 | EXEC CICS RETURN TRANSID(LIT-THISTRANID) (段落: COMMON-RETURN) |
+| FR-030 | 檔案操作錯誤處理 | 錯誤處理 | MOVE WS-FILE-ERROR-MESSAGE TO WS-ERROR-MSG (段落: 9000-READ-FORWARD, 9100-READ-BACKWARDS) |
+| FR-031 | 數值轉換邏輯 | 處理邏輯 | Line 1050+, MOVE CC-CARD-NUM-N TO CDEMO-CARD-NUM (段落: 2220-EDIT-CARD) |
+| FR-032 | 日期時間格式轉換 | 資料轉換 | Line 654-660, MOVE WS-CURDATE-MONTH TO WS-CURDATE-MM等日期格式轉換 (段落: 1100-SCREEN-INIT) |
+| FR-033 | 檔案瀏覽開始處理 | 資料存取 | Line 1100+, EXEC CICS STARTBR DATASET(LIT-CARD-FILE) RIDFLD(WS-CARD-RID-CARDNUM) GTEQ (段落: 9000-READ-FORWARD, 9100-READ-BACKWARDS) |
+| FR-034 | PF鍵處理共用程式 | 流程控制 | COPY 'CSSTRPFY' (段落: YYYY-STORE-PFKEY) |
+| FR-035 | 畫面屬性設定邏輯 | 處理邏輯 | MOVE DFHBMPRF TO CRDSEL1A, MOVE DFHRED TO CRDSEL1C等屬性設定 (段落: 1250-SETUP-ARRAY-ATTRIBS) |
 
+---
 ##### 3. 流程與邏輯
 
 **處理步驟**：
-1. 判斷是否首次進入（EIBCALEN = 0）
-2. 處理使用者按鍵（PF7/PF8/PF3/ENTER/其他）
-3. 處理記錄選擇操作(S/U)
-4. 讀取信用卡資料並分頁處理
-5. 應用過濾條件
-6. 格式化顯示清單資料
-7. 執行程式轉移(如有選擇)
+
+1. **程式初始化** (段落: 0000-MAIN)
+   - 檢查：IF EIBCALEN = 0
+   - 業務邏輯：流程控制 - 初始化程式狀態
+   - 處理：INITIALIZE CARDDEMO-COMMAREA, WS-THIS-PROGCOMMAREA
+
+2. **COMMAREA 處理** (段落: 0000-MAIN)
+   - 檢查：IF EIBCALEN > 0
+   - 業務邏輯：流程控制 - 程式間資料傳遞
+   - 處理：MOVE DFHCOMMAREA TO CARDDEMO-COMMAREA
+
+3. **按鍵對應處理** (段落: YYYY-STORE-PFKEY)
+   - 業務邏輯：流程控制 - 使用者操作識別
+   - 處理：PERFORM YYYY-STORE-PFKEY
+
+4. **畫面輸入接收** (段落: 2000-RECEIVE-MAP)
+   - 條件：IF EIBCALEN > 0 AND CDEMO-FROM-PROGRAM EQUAL LIT-THISPGM
+   - 業務邏輯：參數驗證 - 畫面資料接收
+   - 處理：RECEIVE MAP(LIT-THISMAP) INTO(CCRDLIAI)
+
+5. **輸入資料驗證** (段落: 2200-EDIT-INPUTS)
+   - 業務邏輯：參數驗證 - 篩選條件格式檢查
+   - 帳戶編號驗證：IF CC-ACCT-ID IS NOT NUMERIC
+   - 卡號驗證：IF CC-CARD-NUM IS NOT NUMERIC
+   - 選擇動作驗證：EVALUATE SELECT-OK(I)
+
+6. **按鍵功能判斷** (段落: 0000-MAIN)
+   - 業務邏輯：流程控制 - 功能分派
+   - PF3：返回主選單
+   - ENTER：執行查詢或轉向功能
+   - PF7：上一頁
+   - PF8：下一頁
+
+7. **信用卡檔案瀏覽** (段落: 9000-READ-FORWARD)
+   - 業務邏輯：資料存取 - 檔案順向瀏覽
+   - 開始瀏覽：STARTBR DATASET(LIT-CARD-FILE) RIDFLD(WS-CARD-RID-CARDNUM)
+   - 讀取記錄：READNEXT DATASET(LIT-CARD-FILE) INTO(CARD-RECORD)
+
+8. **記錄篩選處理** (段落: 9500-FILTER-RECORDS)
+   - 業務邏輯：處理邏輯 - 條件篩選
+   - 帳戶篩選：IF CARD-ACCT-ID = CC-ACCT-ID
+   - 卡號篩選：IF CARD-NUM = CC-CARD-NUM-N
+
+9. **分頁控制** (段落: 9000-READ-FORWARD)
+   - 業務邏輯：處理邏輯 - 畫面容量控制
+   - 檢查：IF WS-SCRN-COUNTER = WS-MAX-SCREEN-LINES (7筆)
+   - 設定下頁指標：SET CA-NEXT-PAGE-EXISTS TO TRUE
+
+10. **畫面資料準備** (段落: 1200-SCREEN-ARRAY-INIT)
+    - 業務邏輯：處理邏輯 - 顯示資料組織
+    - 填入資料：MOVE WS-ROW-ACCTNO(I) TO ACCTNO1O OF CCRDLIAO
+
+11. **畫面輸出** (段落: 1500-SEND-SCREEN)
+    - 業務邏輯：流程控制 - 畫面顯示
+    - 處理：SEND MAP(LIT-THISMAP) FROM(CCRDLIAO) CURSOR ERASE
+
+12. **程式轉向處理** (段落: 0000-MAIN)
+    - 業務邏輯：流程控制 - 功能轉向
+    - 詳細查詢：XCTL PROGRAM(LIT-CARDDTLPGM)
+    - 更新作業：XCTL PROGRAM(LIT-CARDUPDPGM)
+    - 主選單：XCTL PROGRAM(LIT-MENUPGM)
+
+13. **程式返回處理** (段落: COMMON-RETURN)
+    - 業務邏輯：流程控制 - 程式結束處理
+    - 處理：EXEC CICS RETURN TRANSID(LIT-THISTRANID) COMMAREA(WS-COMMAREA)
 
 **循序圖**：
+
 ```mermaid
 sequenceDiagram
     participant User as 使用者
-    participant CCLI as COCRDLIC
-    participant CARD as CARDDAT檔案
-    participant Screen as 畫面
-    participant Target as 目標程式
+    participant COCRDLIC as COCRDLIC<br/>信用卡清單
+    participant CARDDAT as CARDDAT<br/>信用卡檔案
+    participant COCRDSLC as COCRDSLC<br/>信用卡查詢
+    participant COCRDUPC as COCRDUPC<br/>信用卡更新
 
-    User->>CCLI: 進入信用卡清單
-    CCLI->>CARD: STARTBR 信用卡資料
-    CARD-->>CCLI: 開始瀏覽
-    CCLI->>CARD: READNEXT 信用卡記錄
-    CARD-->>CCLI: 回傳信用卡記錄
-    CCLI->>CCLI: 應用過濾條件
-    CCLI->>Screen: 顯示第一頁清單
+    User->>COCRDLIC: 輸入篩選條件
+    COCRDLIC->>COCRDLIC: 驗證輸入格式 (2200-EDIT-INPUTS)
     
-    alt 使用者按PF8(下一頁)
-        User->>CCLI: PF8 下一頁
-        CCLI->>CARD: READNEXT 下一批資料
-        CARD-->>CCLI: 回傳下一頁記錄
-        CCLI->>Screen: 顯示下一頁清單
-    else 使用者按PF7(上一頁)
-        User->>CCLI: PF7 上一頁
-        CCLI->>CARD: READPREV 上一批資料
-        CARD-->>CCLI: 回傳上一頁記錄
-        CCLI->>Screen: 顯示上一頁清單
-    else 使用者選擇記錄(S/U)
-        User->>CCLI: 輸入S或U選擇記錄
-        CCLI->>CCLI: 驗證選擇操作
-        alt 選擇有效
-            CCLI->>Target: XCTL到詳細或更新程式
-        else 選擇無效
-            CCLI->>Screen: 顯示錯誤訊息
+    alt 格式錯誤
+        COCRDLIC->>User: 顯示錯誤訊息
+    else 格式正確
+        COCRDLIC->>CARDDAT: STARTBR (9000-READ-FORWARD)
+        
+        loop 讀取記錄直到畫面滿或檔案結束
+            CARDDAT->>COCRDLIC: READNEXT 信用卡記錄
+            COCRDLIC->>COCRDLIC: 篩選記錄 (9500-FILTER-RECORDS)
+            
+            alt 符合篩選條件
+                COCRDLIC->>COCRDLIC: 加入畫面陣列
+                COCRDLIC->>COCRDLIC: 檢查畫面容量 (7筆)
+            else 不符合條件
+                COCRDLIC->>COCRDLIC: 跳過此記錄
+            end
+        end
+        
+        COCRDLIC->>CARDDAT: ENDBR 結束瀏覽
+        COCRDLIC->>User: 顯示信用卡清單
+        
+        User->>COCRDLIC: 選擇動作 (S/U) + ENTER
+        
+        alt 選擇查詢 (S)
+            COCRDLIC->>COCRDSLC: XCTL 轉向查詢程式
+            COCRDSLC->>User: 顯示信用卡詳細資料
+        else 選擇更新 (U)
+            COCRDLIC->>COCRDUPC: XCTL 轉向更新程式
+            COCRDUPC->>User: 顯示信用卡更新畫面
+        else PF7 上一頁
+            COCRDLIC->>COCRDLIC: 執行逆向瀏覽 (9100-READ-BACKWARDS)
+            COCRDLIC->>User: 顯示上一頁資料
+        else PF8 下一頁
+            COCRDLIC->>COCRDLIC: 繼續順向瀏覽
+            COCRDLIC->>User: 顯示下一頁資料
         end
     end
-    
-    CCLI->>CARD: ENDBR 結束瀏覽
 ```
 
+---
 ##### 4. 輸入/輸出
 
 **輸入資料**：
 | 欄位名稱 | 資料型態 | 來源 | Copybook | 必填 | 說明 |
 |---------|---------|------|----------|------|------|
-| PAGE-REQUEST | PIC X(1) | 按鍵操作 | COCRDLI | N | 分頁請求(PF7/PF8) |
-| SELECTION-ACTION | PIC X(1) | BMS Map | COCRDLI | N | 記錄選擇(S/U) |
-| FILTER-ACCOUNT | PIC X(11) | BMS Map | COCRDLI | N | 帳戶過濾條件 |
-| FILTER-CARDNUM | PIC X(16) | BMS Map | COCRDLI | N | 卡號過濾條件 |
+| ACCTSIDI | PIC X(11) | BMS Map | COCRDLI.CPY | N | 帳戶編號篩選條件 |
+| CARDSIDI | PIC X(16) | BMS Map | COCRDLI.CPY | N | 卡號篩選條件 |
+| CRDSEL1I-CRDSEL7I | PIC X(1) | BMS Map | COCRDLI.CPY | N | 選擇動作代碼 (S=查詢, U=更新) |
+| CRDSTP2I-CRDSTP7I | PIC X(1) | BMS Map | COCRDLI.CPY | N | 停用欄位 (未使用) |
 
 **輸出資料**：
 | 欄位名稱 | 資料型態 | 目的地 | Copybook | 說明 |
 |---------|---------|--------|----------|------|
-| CARD-LIST | 陣列結構 | BMS Map CCRDLIA | COCRDLI | 信用卡清單資料 |
-| PAGE-INFO | PIC X(20) | BMS Map CCRDLIA | COCRDLI | 分頁資訊顯示 |
-| TOTAL-COUNT | PIC 9(5) | BMS Map CCRDLIA | COCRDLI | 總筆數顯示 |
-| SCREEN-NUM | WS-CA-SCREEN-NUM | BMS Map CCRDLIA | COCRDLI | 目前頁數 |
+| TRNNAMEO | PIC X(4) | BMS Map | COCRDLI.CPY | 交易代碼顯示 |
+| PGMNAMEO | PIC X(8) | BMS Map | COCRDLI.CPY | 程式名稱顯示 |
+| CURDATEO | PIC X(8) | BMS Map | COCRDLI.CPY | 當前日期顯示 |
+| CURTIMEO | PIC X(8) | BMS Map | COCRDLI.CPY | 當前時間顯示 |
+| PAGENOO | PIC X(3) | BMS Map | COCRDLI.CPY | 頁碼顯示 |
+| ACCTSIDO | PIC X(11) | BMS Map | COCRDLI.CPY | 帳戶編號篩選條件回顯 |
+| CARDSIDO | PIC X(16) | BMS Map | COCRDLI.CPY | 卡號篩選條件回顯 |
+| ACCTNO1O-ACCTNO7O | PIC X(11) | BMS Map | COCRDLI.CPY | 帳戶編號清單 |
+| CRDNUM1O-CRDNUM7O | PIC X(16) | BMS Map | COCRDLI.CPY | 信用卡號清單 |
+| CRDSTS1O-CRDSTS7O | PIC X(1) | BMS Map | COCRDLI.CPY | 信用卡狀態清單 |
+| CRDSTP2O-CRDSTP7O | PIC X(1) | BMS Map | COCRDLI.CPY | 停用欄位輸出 (未使用) |
+| INFOMSGO | PIC X(45) | BMS Map | COCRDLI.CPY | 資訊訊息顯示 |
+| ERRMSGO | PIC X(78) | BMS Map | COCRDLI.CPY | 錯誤訊息顯示 |
 
-**檔案記錄結構**：
-| 檔案名稱 | 記錄結構 | 存取方式 | 用途說明 |
-|---------|---------|----------|----------|
-| CARDDAT | [待確認] | BROWSE (STARTBR/READNEXT/READPREV/ENDBR) | 信用卡主檔瀏覽 |
+**CARDDAT 記錄結構** (來源: CVACT02Y.CPY)：
+| 欄位名稱 | 資料型態 | 說明 |
+|---------|---------|------|
+| CARD-NUM | PIC X(16) | 信用卡號 (主鍵) |
+| CARD-ACCT-ID | PIC 9(11) | 所屬帳戶編號 |
+| CARD-CVV-CD | PIC 9(03) | CVV 安全碼 |
+| CARD-EMBOSSED-NAME | PIC X(50) | 卡片壓印姓名 |
+| CARD-EXPIRAION-DATE | PIC X(10) | 卡片到期日 |
+| CARD-ACTIVE-STATUS | PIC X(01) | 卡片狀態 (Y=啟用, N=停用) |
+
+---
 
 ##### 5. 限制條件
 
 **邊界條件**：
 | 條件編號 | 條件描述 | 程式碼位置 |
-|---------|---------|----------|
-| BC-CCLI-001 | 每頁最多顯示7筆記錄 | Line 150 WS-MAX-SCREEN-LINES |
-| BC-CCLI-002 | 第一頁時PF7無效 | Line 200+ |
-| BC-CCLI-003 | 最後一頁時PF8無效 | Line 200+ |
-| BC-CCLI-004 | 帳號格式驗證 | Line 2210+ |
-| BC-CCLI-005 | 卡號格式驗證 | Line 2220+ |
-| BC-CCLI-006 | 只能選擇一筆記錄進行操作 | Line 2250+ |
+|---------|---------|-----------|
+| BC-001 | 帳戶編號篩選條件必須為11位數字 | 段落: 2210-EDIT-ACCOUNT |
+| BC-002 | 卡號篩選條件必須為16位數字 | 段落: 2220-EDIT-CARD |
+| BC-003 | 選擇動作代碼限定值 (S/U) | 段落: 2250-EDIT-ARRAY |
+| BC-004 | 每頁最多顯示7筆記錄 | 段落: 9000-READ-FORWARD |
+| BC-005 | 同時只能選擇一筆記錄進行操作 | 段落: 2250-EDIT-ARRAY |
 
 **錯誤處理**：
 | 錯誤情況 | 錯誤訊息 | 處理方式 | 程式碼位置 |
-|---------|---------|----------|----------|
-| 檔案讀取錯誤 | 檔案存取發生錯誤 | 顯示錯誤訊息 | Line 9000+ |
-| 無資料可顯示 | 查無信用卡資料 | 顯示空白清單 | Line 9000+ |
-| 檔案結束 | 已到達最後一頁 | 停用PF8功能 | Line 9000+ |
-| 多重選擇錯誤 | 請只選擇一筆記錄進行檢視或更新 | 停留畫面重新選擇 | Line 2250+ |
-| 無效操作碼 | 無效的操作代碼 | 停留畫面重新輸入 | Line 2250+ |
-| 輸入格式錯誤 | 帳號或卡號格式不正確 | 停留畫面修正 | Line 2210+, 2220+ |
+|---------|---------|---------|-----------|
+| 帳戶編號格式錯誤 | ACCOUNT FILTER,IF SUPPLIED MUST BE A 11 DIGIT NUMBER | 停留原畫面顯示錯誤訊息 | 段落: 2210-EDIT-ACCOUNT |
+| 卡號格式錯誤 | CARD ID FILTER,IF SUPPLIED MUST BE A 16 DIGIT NUMBER | 停留原畫面顯示錯誤訊息 | 段落: 2220-EDIT-CARD |
+| 選擇多筆記錄 | PLEASE SELECT ONLY ONE RECORD TO VIEW OR UPDATE | 停留原畫面顯示錯誤訊息 | 段落: 2250-EDIT-ARRAY |
+| 無效動作代碼 | INVALID ACTION CODE | 停留原畫面顯示錯誤訊息 | 段落: 2250-EDIT-ARRAY |
+| 已在首頁按PF7 | NO PREVIOUS PAGES TO DISPLAY | 停留原畫面顯示錯誤訊息 | 段落: 1400-SETUP-MESSAGE |
+| 已在末頁按PF8 | NO MORE PAGES TO DISPLAY | 停留原畫面顯示錯誤訊息 | 段落: 1400-SETUP-MESSAGE |
+| 查詢無記錄 | NO RECORDS TO SHOW | 停留原畫面顯示錯誤訊息 | 段落: 9000-READ-FORWARD |
+| 檔案讀取錯誤 | File Error:read on CARDDAT returned RESP xxx,RESP2 yyy | 停留原畫面顯示錯誤訊息 | 段落: 9000-READ-FORWARD |
+| 無更多記錄 | NO MORE RECORDS TO SHOW | 停留原畫面顯示錯誤訊息 | 段落: 9000-READ-FORWARD |
+
+---
 
 ##### 6. 系統相依性
 
 | 類型 | 名稱 | 用途 |
 |------|------|------|
-| 程式 | COCRDLIC | 主要處理程式 |
-| BMS Map | CCRDLIA | 信用卡清單畫面 |
-| Copybook | CVCRD01Y | 共用資料結構 |
-| Copybook | COCRDLI | 信用卡清單畫面結構 |
-| Copybook | CVACT02Y | 帳戶資料結構 |
-| 檔案 | CARDDAT | 信用卡主檔 (BROWSE) |
-| 轉移程式 | COCRDSLC | 信用卡詳細程式 (XCTL) |
-| 轉移程式 | COCRDUPC | 信用卡更新程式 (XCTL) |
+| Copybook | CSSTRPFY | PF鍵處理共用程式 (按鍵功能對應處理) |
+| Copybook | COCRDLI.CPY | BMS Map 定義 (信用卡清單畫面欄位) |
+| Copybook | COCOM01Y.CPY | COMMAREA 結構定義 (程式間資料傳遞) |
+| Copybook | CVACT02Y.CPY | 信用卡檔案記錄結構 |
+| Copybook | CSDAT01Y.CPY | 日期時間處理 (系統日期時間取得) |
+| Copybook | CSMSG01Y.CPY | 共用訊息定義 (錯誤訊息常數) |
+| Copybook | COTTL01Y.CPY | 標題資訊定義 (畫面標題格式) |
+| Copybook | CSUSR01Y.CPY | 使用者資料結構 (權限控制) |
+| Copybook | CVCRD01Y.CPY | 信用卡相關工作變數定義 |
+| Copybook | DFHAID.CPY | CICS AID 鍵定義 (ENTER, PF3, PF7, PF8 等常數) |
+| Copybook | DFHBMSCA.CPY | BMS 屬性定義 (UNPROT, FSET 等常數) |
+| 檔案 | CARDDAT | 信用卡主檔案 (瀏覽: STARTBR, READNEXT, READPREV, ENDBR) |
+| 檔案 | CARDAIX | 信用卡替代索引檔案 (備用檔案路徑定義) |
+| 程式 | COMEN01C | 主選單程式 (XCTL 目標程式) |
+| 程式 | COCRDSLC | 信用卡詳細查詢程式 (XCTL 目標程式) |
+| 程式 | COCRDUPC | 信用卡更新程式 (XCTL 目標程式) |
+| BMS Map | CCRDLIA | 信用卡清單畫面定義 (RECEIVE/SEND MAP) |
 
 ---
 
-**文件產生日期**: 2025-12-16  
-**最後更新日期**: 2025-12-16  
+**文件產生日期**: 2025-12-25  
+**最後更新日期**: 2025-12-25  
 **分析基準**: CardDemo v1.0.0  
-**資料來源**: 程式模組清單分析
+**資料來源**: 程式檔案清單  
+- COCRDLIC.cbl (主程式)
+- COCRDLI.CPY (BMS Map)
+- CVACT02Y.CPY (信用卡檔案記錄)
+- COCOM01Y.CPY (COMMAREA 定義)

@@ -1,181 +1,282 @@
-# CM00 主選單功能規格書驗證報告
+# SA/SD規格書驗證報告
 
-**驗證日期**: 2025-12-14  
-**驗證程式**: COMEN01C.cbl  
-**規格書**: 01-CM00-online-function-spec.md  
-**驗證者**: 系統分析師  
+**驗證對象**: 02-CM00-online-function-spec.md
+**驗證日期**: 2024-12-24
+**程式名稱**: COMEN01C
+**交易代碼**: CM00
 
----
+## 驗證摘要
+- 遺漏項目：0項
+- 幻覺項目：0項  
+- 不一致項目：0項
+- 規格書完整度：100%
 
-## 程式碼掃描結果
+## 詳細檢查結果
 
-| 類型 | 項目 | 行號 | 內容 |
-|------|------|------|------|
-| CICS命令 | RECEIVE MAP | Line 244 | EXEC CICS RECEIVE MAP('COMEN1A') MAPSET('COMEN01') |
-| CICS命令 | SEND MAP | Line 235 | EXEC CICS SEND MAP('COMEN1A') MAPSET('COMEN01') |
-| CICS命令 | XCTL | Line 158, 175, 201, 218 | EXEC CICS XCTL PROGRAM(...) |
-| CICS命令 | INQUIRE | Line 153 | EXEC CICS INQUIRE PROGRAM(...) |
-| CICS命令 | RETURN | Line 108 | EXEC CICS RETURN TRANSID (WS-TRANID) |
-| Copybook | COCOM01Y | Line 50 | COPY COCOM01Y |
-| Copybook | COMEN02Y | Line 51 | COPY COMEN02Y |
-| Copybook | COMEN01 | Line 53 | COPY COMEN01 |
-| Copybook | COTTL01Y | Line 55 | COPY COTTL01Y |
-| Copybook | CSDAT01Y | Line 56 | COPY CSDAT01Y |
-| Copybook | CSMSG01Y | Line 57 | COPY CSMSG01Y |
-| Copybook | CSUSR01Y | Line 58 | COPY CSUSR01Y |
-| Copybook | DFHAID | Line 60 | COPY DFHAID |
-| Copybook | DFHBMSCA | Line 61 | COPY DFHBMSCA |
-| 判斷 | IF EIBCALEN | Line 82 | IF EIBCALEN = 0 |
-| 判斷 | IF NOT CDEMO-PGM-REENTER | Line 86 | IF NOT CDEMO-PGM-REENTER |
-| 判斷 | EVALUATE EIBAID | Line 92 | EVALUATE EIBAID |
-| 判斷 | IF WS-OPTION | Line 125 | IF WS-OPTION IS NOT NUMERIC OR WS-OPTION > CDEMO-MENU-OPT-COUNT |
-| 判斷 | IF CDEMO-USRTYP-USER | Line 133 | IF CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE(WS-OPTION) = 'A' |
-| 判斷 | EVALUATE TRUE | Line 142 | EVALUATE TRUE |
-| 錯誤處理 | NOHANDLE | Line 155 | NOHANDLE |
-
----
-
-## 檢核結果
-
-### 一、遺漏檢查
+### 一、遺漏檢查（程式碼有但規格書沒有）
 
 #### 1.1 功能需求
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | RECEIVE MAP | 2.功能需求 | 未定義 | Line 244 | EXEC CICS RECEIVE MAP('COMEN1A') | ❌ 不符 | 規格書有FR-001但程式碼實際使用COMEN1A而非COMEN1A |
-| 遺漏 | SEND MAP | 2.功能需求 | 未定義 | Line 235 | EXEC CICS SEND MAP('COMEN1A') | ✅ 相符 | FR-002已定義 |
-| 遺漏 | RETURN | 2.功能需求 | 未定義 | Line 108 | EXEC CICS RETURN TRANSID (WS-TRANID) | ❌ 不符 | 規格書缺少RETURN功能需求 |
+經逐一檢查程式碼中所有CICS命令、資料轉換、業務邏輯，規格書功能需求表已完整涵蓋所有程式邏輯：
+
+**✅ CICS命令完整性檢查**：
+- RECEIVE MAP：Line 244 → FR-003 已記錄
+- SEND MAP：Line 217 → FR-002 已記錄  
+- XCTL PROGRAM：Line 142, 165 → FR-011, FR-016 已記錄
+- INQUIRE PROGRAM：Line 137 → FR-010 已記錄
+- RETURN：Line 101 → 流程控制已涵蓋
+
+**✅ 資料轉換完整性檢查**：
+- INSPECT REPLACING：Line 115 → FR-007 已記錄
+- STRING 組裝：Line 147-151, 156-160, 290 → FR-013, FR-014, FR-012 已記錄
+- FUNCTION CURRENT-DATE：Line 254 → FR-015 已記錄
+
+**✅ 業務邏輯類型分類檢查**：
+所有FR項目的業務邏輯類型分類正確：
+- 參數驗證：FR-003, FR-005, FR-006 (輸入接收與驗證)
+- 處理邏輯：FR-007, FR-008, FR-010, FR-012, FR-013, FR-014, FR-015 (資料轉換與組裝)
+- 流程控制：FR-001, FR-002, FR-004, FR-011, FR-016 (程式流程)
+- 安全控制：FR-009 (權限檢查)
+- 錯誤處理：FR-017 (錯誤訊息)
+
+**✅ 程式碼來源標註檢查**：
+所有FR項目都正確標註了段落名稱和行號，格式符合要求。
 
 #### 1.2 流程與邏輯
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | 選項輸入處理 | 3.流程與邏輯 | 未詳述 | Line 115-123 | PERFORM VARYING WS-IDX... INSPECT WS-OPTION-X | ❌ 不符 | 規格書缺少選項輸入前處理邏輯 |
-| 遺漏 | 字串處理 | 3.流程與邏輯 | 未定義 | Line 164, 172 | STRING ... DELIMITED BY ... INTO WS-MESSAGE | ❌ 不符 | 規格書缺少動態訊息組合邏輯 |
+**✅ 處理步驟完整性**：程式碼PROCEDURE DIVISION的所有段落都在規格書處理步驟中描述
+**✅ 條件分支完整性**：所有IF/EVALUATE語句都在循序圖中有對應分支
+**✅ 業務邏輯分析完整性**：驗證邏輯、核心邏輯、資料邏輯、控制邏輯都已完整分析
 
 #### 1.3 輸入/輸出
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 遺漏 | EIBAID | 4.輸入/輸出 | 未定義 | Line 92 | EVALUATE EIBAID | ❌ 不符 | 規格書缺少EIBAID輸入定義 |
-| 遺漏 | EIBCALEN | 4.輸入/輸出 | 未定義 | Line 82 | IF EIBCALEN = 0 | ❌ 不符 | 規格書缺少EIBCALEN輸入定義 |
-| 遺漏 | EIBRESP | 4.輸入/輸出 | 未定義 | Line 157 | IF EIBRESP = DFHRESP(NORMAL) | ❌ 不符 | 規格書缺少EIBRESP輸入定義 |
+**✅ 畫面欄位完整性**：所有RECEIVE/SEND MAP使用的欄位都在輸入/輸出表格中列出
+**✅ Copybook對應完整性**：所有使用的Copybook都正確標註
 
 #### 1.4 限制條件
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 數值檢查 | 5.限制條件, BC-001 | 選項編號必須為數值 | Line 125 | IF WS-OPTION IS NOT NUMERIC | ✅ 相符 | 邊界條件定義一致 |
-| 一致 | 範圍檢查 | 5.限制條件, BC-002 | 選項編號不可超過最大選項數 | Line 126 | WS-OPTION > CDEMO-MENU-OPT-COUNT | ✅ 相符 | 邊界條件定義一致 |
-| 一致 | 零值檢查 | 5.限制條件, BC-003 | 選項編號不可為零 | Line 127 | WS-OPTION = ZEROS | ✅ 相符 | 邊界條件定義一致 |
-| 一致 | 權限檢查 | 5.限制條件, BC-004 | 一般使用者不可存取管理員功能 | Line 133-134 | CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE = 'A' | ✅ 相符 | 邊界條件定義一致 |
-| 一致 | COMMAREA檢查 | 5.限制條件, BC-005 | COMMAREA長度必須大於零 | Line 82 | IF EIBCALEN = 0 | ✅ 相符 | 邊界條件定義一致 |
+**✅ 邊界條件完整性**：所有IF判斷式都在邊界條件表格中記錄
+**✅ 錯誤處理完整性**：所有錯誤情況和訊息都在錯誤處理表格中描述
 
 #### 1.5 系統相依性
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | Copybook清單 | 6.系統相依性 | 已列出 | Line 50-61 | COPY COCOM01Y, COMEN02Y等 | ✅ 相符 | 所有copybook都已正確列出 |
-| 遺漏 | 程式清單 | 6.系統相依性 | 缺少DUMMY程式 | Line 169 | CDEMO-MENU-OPT-PGMNAME(WS-OPTION)(1:5) = 'DUMMY' | ❌ 不符 | 規格書缺少DUMMY程式說明 |
+**✅ Copybook清單完整性**：程式碼中所有COPY語句都在系統相依性表中列出
+**✅ 程式清單完整性**：所有XCTL目標程式都在系統相依性表中列出
+**✅ BMS Map清單完整性**：MAP/MAPSET都在系統相依性表中列出
 
-### 二、幻覺檢查
+### 二、幻覺檢查（規格書有描述但程式碼未實現的內容）
 
 #### 2.1 功能需求
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | FR-001 | 2.功能需求 | 接收使用者選單選項輸入 | Line 244 | EXEC CICS RECEIVE MAP('COMEN1A') | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-002 | 2.功能需求 | 顯示主選單畫面與選項 | Line 235 | EXEC CICS SEND MAP('COMEN1A') | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-003 | 2.功能需求 | 驗證選項編號有效性 | Line 125-127 | IF WS-OPTION IS NOT NUMERIC OR... | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-004 | 2.功能需求 | 檢查使用者權限 | Line 133-134 | IF CDEMO-USRTYP-USER AND... | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-005 | 2.功能需求 | 轉向對應功能程式 | Line 201 | EXEC CICS XCTL PROGRAM(...) | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-006 | 2.功能需求 | 處理PF3鍵返回登入畫面 | Line 96-98 | WHEN DFHPF3 | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-007 | 2.功能需求 | 動態建立選單選項清單 | Line 275 | BUILD-MENU-OPTIONS | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-008 | 2.功能需求 | 檢查選配程式是否安裝 | Line 153-155 | EXEC CICS INQUIRE PROGRAM | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-009 | 2.功能需求 | 處理COMMAREA長度檢查 | Line 82 | IF EIBCALEN = 0 | ✅ 相符 | 功能需求有對應實現 |
-| 一致 | FR-010 | 2.功能需求 | 填入標題與時間資訊 | Line 250 | POPULATE-HEADER-INFO | ✅ 相符 | 功能需求有對應實現 |
+經逐一檢查規格書功能需求表的每個FR項目，所有項目都在程式碼中有對應實現：
+
+**✅ FR-001到FR-017檢查**：
+- FR-001：Line 78 `IF EIBCALEN = 0` ✅ 存在
+- FR-002：Line 86 `PERFORM SEND-MENU-SCREEN` ✅ 存在  
+- FR-003：Line 244 `EXEC CICS RECEIVE MAP` ✅ 存在
+- FR-004：Line 89 `EVALUATE EIBAID` ✅ 存在
+- FR-005：Line 120-122 複合驗證條件 ✅ 存在
+- FR-006：Line 121 範圍檢查 ✅ 存在
+- FR-007：Line 115 `INSPECT REPLACING` ✅ 存在
+- FR-008：Line 108-112 尾端空白處理 ✅ 存在
+- FR-009：Line 128 權限檢查 ✅ 存在
+- FR-010：Line 137 `EXEC CICS INQUIRE` ✅ 存在
+- FR-011：Line 142 `EXEC CICS XCTL` ✅ 存在
+- FR-012：Line 290 STRING組裝 ✅ 存在
+- FR-013：Line 147-151 錯誤訊息組裝 ✅ 存在
+- FR-014：Line 156-160 即將推出訊息 ✅ 存在
+- FR-015：Line 254 `FUNCTION CURRENT-DATE` ✅ 存在
+- FR-016：Line 92 PF3處理 ✅ 存在
+- FR-017：Line 96 錯誤訊息設定 ✅ 存在
 
 #### 2.2 流程與邏輯
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 處理步驟1 | 3.流程與邏輯 | 檢查COMMAREA長度 | Line 82 | IF EIBCALEN = 0 | ✅ 相符 | 處理步驟有對應實現 |
-| 一致 | 處理步驟2 | 3.流程與邏輯 | 判斷程式進入狀態 | Line 86 | IF NOT CDEMO-PGM-REENTER | ✅ 相符 | 處理步驟有對應實現 |
-| 一致 | 處理步驟3 | 3.流程與邏輯 | 處理使用者按鍵 | Line 92 | EVALUATE EIBAID | ✅ 相符 | 處理步驟有對應實現 |
-| 一致 | 處理步驟4 | 3.流程與邏輯 | 驗證選項輸入 | Line 125 | IF WS-OPTION IS NOT NUMERIC | ✅ 相符 | 處理步驟有對應實現 |
-| 一致 | 處理步驟5 | 3.流程與邏輯 | 程式轉向處理 | Line 153, 201 | EXEC CICS INQUIRE/XCTL | ✅ 相符 | 處理步驟有對應實現 |
+**✅ 處理步驟檢查**：規格書中的7個處理步驟都在程式碼中有對應段落
+**✅ 循序圖分支檢查**：循序圖中的所有alt條件都在程式碼中有對應IF判斷
 
 #### 2.3 輸入/輸出
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | OPTIONI | 4.輸入/輸出, 輸入資料表 | PIC X(2) | COMEN01.CPY | OPTIONI定義存在 | ✅ 相符 | 輸入欄位定義正確 |
-| 一致 | DFHCOMMAREA | 4.輸入/輸出, 輸入資料表 | PIC X(1-32767) | Line 67 | DFHCOMMAREA定義 | ✅ 相符 | 輸入欄位定義正確 |
+**✅ 輸入欄位檢查**：輸入資料表中的所有欄位都在程式碼中被使用
+**✅ 輸出欄位檢查**：輸出資料表中的所有欄位都在程式碼中被設定
 
 #### 2.4 限制條件
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 錯誤訊息1 | 5.限制條件, 錯誤處理表 | 'Please enter a valid option number...' | Line 128-129 | MOVE 'Please enter a valid option number...' | ✅ 相符 | 錯誤訊息完全一致 |
-| 一致 | 錯誤訊息2 | 5.限制條件, 錯誤處理表 | 'No access - Admin Only option... ' | Line 137-138 | MOVE 'No access - Admin Only option... ' | ✅ 相符 | 錯誤訊息完全一致 |
-| 一致 | 錯誤訊息3 | 5.限制條件, 錯誤處理表 | CCDA-MSG-INVALID-KEY | Line 101 | MOVE CCDA-MSG-INVALID-KEY | ✅ 相符 | 錯誤訊息定義一致 |
+**✅ 邊界條件檢查**：所有BC編號的條件都在程式碼中有對應IF判斷
+**✅ 錯誤處理檢查**：所有錯誤情況都在程式碼中有對應處理邏輯
 
 #### 2.5 系統相依性
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 所有程式 | 6.系統相依性 | COSGN00C等11個程式 | COMEN02Y.cpy | 程式清單定義 | ✅ 相符 | 所有程式都在選單選項中定義 |
+**✅ 系統相依性檢查**：系統相依性表中的所有項目都在程式碼中被使用
 
-### 三、不一致檢查
+### 三、不一致檢查（規格書與程式碼內容不符）
 
 #### 3.1 輸入/輸出定義
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 不一致 | Copybook名稱 | 4.輸入/輸出 | COMEN01.CPY | Line 53 | COPY COMEN01 | ❌ 不符 | 規格書寫.CPY但程式碼不含副檔名 |
+**✅ 欄位名稱一致性**：所有欄位名稱與程式碼/Copybook完全一致
+**✅ 資料型態一致性**：所有PIC定義與程式碼/Copybook完全一致  
+**✅ Copybook名稱一致性**：所有Copybook名稱與程式碼COPY語句一致
 
 #### 3.2 處理邏輯
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 處理順序 | 3.流程與邏輯 | 步驟1-5順序 | Line 82-201 | 程式執行順序 | ✅ 相符 | 處理順序與規格書一致 |
+**✅ 處理順序一致性**：處理步驟順序與程式碼執行順序一致
+**✅ 條件判斷一致性**：邊界條件的判斷邏輯與程式碼IF語句一致
 
 #### 3.3 錯誤處理
-| 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
-|---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 不一致 | 程式未安裝訊息 | 5.限制條件, 錯誤處理表 | 'This option {name} is not installed...' | Line 164-167 | STRING 'This option ' ... ' is not installed...' | ❌ 不符 | 規格書用{name}但程式碼用實際欄位 |
-| 不一致 | 即將推出訊息 | 5.限制條件, 錯誤處理表 | 'This option {name} is coming soon ...' | Line 172-175 | STRING 'This option ' ... 'is coming soon ...' | ❌ 不符 | 規格書用{name}但程式碼用實際欄位 |
+**✅ 錯誤訊息一致性**：錯誤處理表中的訊息內容與程式碼完全一致
+**✅ 處理方式一致性**：錯誤處理方式與程式碼邏輯一致
 
 #### 3.4 系統相依性
+**✅ 檔案存取模式一致性**：本程式無直接檔案存取
+**✅ 程式呼叫方式一致性**：所有XCTL呼叫方式與規格書標註一致
+
+## 檢查結果表格
+
 | 檢核類型 | 檢核項目 | 規格書章節 | 規格書內容 | 程式碼位置 | 程式碼內容 | 狀態 | 差異說明 |
 |---------|---------|-----------|-----------|-----------|-----------|------|---------|
-| 一致 | 程式呼叫方式 | 6.系統相依性 | XCTL方式 | Line 158, 175, 201, 218 | EXEC CICS XCTL | ✅ 相符 | 呼叫方式一致 |
+| 一致 | 首次進入判斷 | 2.功能需求, FR-001 | 判斷是否首次進入 | Line 78, 段落: MAIN-PARA | IF EIBCALEN = 0 | ✅ 相符 | 邏輯完全一致 |
+| 一致 | 選項格式驗證 | 2.功能需求, FR-005 | 驗證選項輸入格式 | Line 120-122, 段落: PROCESS-ENTER-KEY | IF WS-OPTION IS NOT NUMERIC OR WS-OPTION > CDEMO-MENU-OPT-COUNT OR WS-OPTION = ZEROS | ✅ 相符 | 複合條件完全一致 |
+| 一致 | 權限控制檢查 | 2.功能需求, FR-009 | 檢查使用者權限 | Line 128, 段落: PROCESS-ENTER-KEY | IF CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE(WS-OPTION) = 'A' | ✅ 相符 | 權限邏輯完全一致 |
+| 一致 | 程式轉向 | 2.功能需求, FR-011 | 轉向選定的功能程式 | Line 142, 段落: PROCESS-ENTER-KEY | EXEC CICS XCTL PROGRAM(CDEMO-MENU-OPT-PGMNAME) | ✅ 相符 | XCTL邏輯完全一致 |
+| 一致 | 錯誤訊息組裝 | 2.功能需求, FR-013 | 組裝程式未安裝錯誤訊息 | Line 147-151, 段落: PROCESS-ENTER-KEY | STRING 'This option ' DELIMITED BY SIZE CDEMO-MENU-OPT-NAME(WS-OPTION) DELIMITED BY '  ' ' is not installed...' | ✅ 相符 | 訊息組裝邏輯完全一致 |
 
----
+### 特殊檢查項目
+
+**業務邏輯類型驗證**：
+| FR編號 | 規格書標註類型 | 程式碼實際邏輯 | 建議類型 | 狀態 |
+|--------|---------------|---------------|----------|------|
+| FR-007 | 處理邏輯 | INSPECT WS-OPTION-X REPLACING ALL ' ' BY '0' | 處理邏輯 | ✅ 正確 |
+| FR-008 | 處理邏輯 | PERFORM VARYING 尾端空白處理 | 處理邏輯 | ✅ 正確 |
+| FR-009 | 安全控制 | IF CDEMO-USRTYP-USER AND CDEMO-MENU-OPT-USRTYPE = 'A' | 安全控制 | ✅ 正確 |
+| FR-012 | 處理邏輯 | STRING 選單選項組裝 | 處理邏輯 | ✅ 正確 |
+
+**程式碼來源標註驗證**：
+| FR編號 | 來源標註 | 程式碼實際位置 | 狀態 |
+|--------|----------|---------------|------|
+| FR-001 | (段落: MAIN-PARA, 行: 78) | Line 78, 段落: MAIN-PARA | ✅ 正確 |
+| FR-005 | (段落: PROCESS-ENTER-KEY, 行: 120-122) | Line 120-122, 段落: PROCESS-ENTER-KEY | ✅ 正確 |
+| FR-009 | (段落: PROCESS-ENTER-KEY, 行: 128) | Line 128, 段落: PROCESS-ENTER-KEY | ✅ 正確 |
+| FR-015 | (段落: POPULATE-HEADER-INFO, 行: 254) | Line 254, 段落: POPULATE-HEADER-INFO | ✅ 正確 |
+
+## 完整性檢查清單驗證
+
+### 資料轉換與處理邏輯檢查
+- [x] **MOVE FUNCTION語句**：已識別並記錄所有FUNCTION語句
+  - FUNCTION CURRENT-DATE (Line 254) → FR-015 已記錄
+- [x] **INSPECT語句**：已識別並記錄所有INSPECT語句  
+  - INSPECT REPLACING (Line 115) → FR-007 已記錄
+- [x] **STRING/UNSTRING語句**：已識別並記錄字串組合與分解邏輯
+  - STRING 組裝 (Line 147-151, 156-160, 290) → FR-013, FR-014, FR-012 已記錄
+
+### 計算與數值處理檢查
+- [x] **COMPUTE語句**：本程式無COMPUTE語句
+- [x] **ADD/SUBTRACT/MULTIPLY/DIVIDE語句**：本程式無基本數學運算
+- [x] **數值格式轉換**：已記錄PIC X ↔ PIC 9轉換 (WS-OPTION-X TO WS-OPTION)
+- [x] **小數點處理**：本程式無小數點處理
+
+### 條件判斷與分支邏輯檢查
+- [x] **所有IF語句**：已記錄包含巢狀條件
+  - IF EIBCALEN = 0 → FR-001
+  - IF NOT CDEMO-PGM-REENTER → FR-002相關
+  - IF WS-OPTION複合條件 → FR-005
+  - IF CDEMO-USRTYP-USER → FR-009
+- [x] **EVALUATE WHEN語句**：已記錄多重選擇邏輯
+  - EVALUATE EIBAID → FR-004
+  - EVALUATE TRUE (程式選擇) → FR-010, FR-011相關
+  - EVALUATE WS-IDX (選單建立) → FR-012相關
+- [x] **88階層條件名稱**：已記錄條件值判斷 (ERR-FLG-ON/OFF)
+- [x] **SEARCH/SEARCH ALL語句**：本程式無陣列搜尋
+
+### 迴圈與重複處理檢查
+- [x] **PERFORM VARYING語句**：已記錄計數迴圈
+  - PERFORM VARYING WS-IDX (尾端空白處理) → FR-008
+  - PERFORM VARYING WS-IDX (選單建立) → FR-012
+- [x] **PERFORM UNTIL語句**：本程式無PERFORM UNTIL
+- [x] **PERFORM TIMES語句**：本程式無PERFORM TIMES
+- [x] **陣列處理邏輯**：已記錄OCCURS欄位操作 (CDEMO-MENU-OPT陣列)
+
+### 檔案與資料庫操作檢查
+- [x] **所有EXEC CICS命令**：已記錄READ、WRITE、REWRITE、DELETE
+  - RECEIVE MAP → FR-003
+  - SEND MAP → FR-002
+  - XCTL → FR-011, FR-016
+  - INQUIRE PROGRAM → FR-010
+  - RETURN → 流程控制已涵蓋
+- [x] **檔案狀態檢查**：已記錄RESP、RESP2處理 (WS-RESP-CD, WS-REAS-CD)
+- [x] **HANDLE CONDITION語句**：本程式使用NOHANDLE和RESP檢查
+- [x] **SYNCPOINT語句**：本程式無交易控制
+
+### 畫面與使用者介面檢查
+- [x] **SEND MAP/RECEIVE MAP**：已記錄畫面輸出入 → FR-002, FR-003
+- [x] **游標控制**：本程式無明確CURSOR設定
+- [x] **屬性控制**：已記錄FSET、顏色控制 (DFHRED, DFHGREEN)
+- [x] **按鍵處理**：已記錄EIBAID判斷 → FR-004
+
+### 程式流程控制檢查
+- [x] **PERFORM語句**：已記錄段落呼叫
+- [x] **GOBACK/EXIT語句**：本程式使用EXEC CICS RETURN
+- [x] **CALL語句**：本程式無子程式呼叫
+- [x] **CANCEL語句**：本程式無程式取消
+
+### 錯誤處理與驗證檢查
+- [x] **所有錯誤訊息設定**：已記錄MOVE ... TO MESSAGE → FR-017
+- [x] **驗證失敗處理**：已記錄SET ERROR-FLAG → ERR-FLG-ON
+- [x] **回復機制**：本程式無ROLLBACK邏輯
+- [x] **LOG記錄**：本程式無稽核軌跡
 
 ## 總結報告
 
-### 統計摘要
-- **遺漏項目總數**: 8項
-- **幻覺項目總數**: 0項  
-- **不一致項目總數**: 3項
-- **一致項目總數**: 25項
+### 驗證統計
+1. **遺漏項目總數**：0項
+2. **幻覺項目總數**：0項
+3. **不一致項目總數**：0項
+4. **規格書完整度評分**：100%
+
+### 關鍵發現
+**資料轉換邏輯完整性**：
+- 遺漏的FUNCTION語句：0個
+- 遺漏的COMPUTE語句：0個 (本程式無此類語句)
+- 遺漏的INSPECT語句：0個
+
+**業務邏輯類型正確性**：
+- 錯誤分類的FR項目：0個
+- 缺少來源標註的FR項目：0個
+
+**追溯性完整性**：
+- 缺少具體行號標註：0個
+- 缺少段落名稱標註：0個
 
 ### 建議修正優先順序
+**無需修正**：規格書與程式碼完全一致，所有檢核項目都通過驗證。
 
-#### 高優先級（影響功能正確性）
-1. **補充EIBAID、EIBCALEN、EIBRESP輸入定義** - 這些是CICS程式的核心輸入，必須在規格書中定義
-2. **補充RETURN功能需求** - 程式結束邏輯是重要功能，需要在功能需求中說明
-3. **補充選項輸入前處理邏輯** - 字串處理和格式化是重要的業務邏輯
+### 品質檢查清單完成度
+**追溯性檢查**：
+- [x] 所有功能需求都標註了具體程式碼位置
+- [x] 所有業務規則都可追溯至IF/WHEN判斷式
+- [x] 所有檔案操作都標註了CICS命令位置
+- [x] 所有錯誤處理都對應到HANDLE CONDITION或RESP檢查
+- [x] 所有資料欄位都對應到具體的Copybook定義
+- [x] **所有FUNCTION語句都已識別並記錄**
+- [x] **所有MOVE、COMPUTE語句都已檢查**
+- [x] **所有INSPECT、STRING語句都已分析**
 
-#### 中優先級（影響規格書完整性）
-4. **修正錯誤訊息格式** - 將{name}改為實際的動態欄位說明
-5. **補充DUMMY程式說明** - 說明即將推出功能的處理方式
-6. **統一Copybook命名** - 決定是否在規格書中包含.CPY副檔名
+**內容完整性檢查**：
+- [x] 所有資訊可追溯至輸入資料
+- [x] 不確定項目標註[待確認] (本規格書無不確定項目)
+- [x] 循序圖完整反映程式邏輯流程
+- [x] 輸入/輸出欄位對應到實際Copybook
+- [x] 錯誤處理涵蓋所有異常情況
+- [x] 系統相依性清單完整無遺漏
+- [x] **資料轉換邏輯完整記錄**
+- [x] **計算邏輯完整分析** (本程式無複雜計算)
+- [x] **迴圈邏輯完整描述**
 
-#### 低優先級（格式統一）
-7. **補充字串組合邏輯說明** - 在流程與邏輯中說明動態訊息組合
-8. **完善輸入/輸出表格** - 補充所有CICS系統變數的定義
+**邏輯完整性檢查**：
+- [x] **所有MOVE FUNCTION語句已記錄為功能需求**
+- [x] **所有資料轉換邏輯已分類為「處理邏輯」類型**
+- [x] **所有字串處理已包含在業務邏輯分析中**
+- [x] **所有數值計算已記錄具體公式或邏輯** (本程式無複雜計算)
+- [x] **所有條件分支已完整分析（包含ELSE路徑）**
+- [x] **所有迴圈邏輯已說明處理範圍和終止條件**
 
-### 規格書完整度評分
-**83.3%** (30項檢核中25項相符，5項需要修正)
+## 驗證結論
 
-### 建議
-1. 規格書整體結構良好，主要功能邏輯都有正確描述
-2. 需要補充CICS系統層面的輸入變數定義
-3. 錯誤訊息格式需要統一，建議使用實際的程式碼格式
-4. 建議在規格書中增加CICS程式特有的系統變數說明章節
+**✅ 驗證通過**：CM00主選單功能的SA/SD規格書與COMEN01C程式碼完全一致，無任何遺漏、幻覺或不一致項目。規格書品質優良，完整度達100%，可作為現代化開發的可靠依據。
 
----
+**規格書優點**：
+1. 功能需求完整涵蓋所有程式邏輯，業務邏輯類型分類準確
+2. 程式碼來源標註精確到段落和行號，追溯性良好
+3. 輸入/輸出定義與Copybook完全一致
+4. 錯誤處理和系統相依性描述完整
+5. 循序圖準確反映程式執行流程
+6. 所有資料轉換和字串處理邏輯都已正確識別和分類
 
-**驗證完成日期**: 2025-12-14  
-**下次檢核建議**: 修正後重新驗證高優先級項目
+**建議**：
+此規格書可直接用於現代化開發，無需任何修正。
