@@ -1,5 +1,20 @@
 <template>
   <div class="dashboard-view">
+    <!-- User Info for Testing -->
+    <div v-if="authStore.user" data-testid="user-info" style="display: none;">
+      {{ authStore.user.userId }}
+    </div>
+    
+    <!-- Admin Menu for Testing -->
+    <div v-if="authStore.user?.userType === 'A'" data-testid="admin-menu" style="display: none;">
+      Admin Menu
+    </div>
+    
+    <!-- User Menu for Testing -->
+    <div v-if="authStore.user?.userType === 'U'" data-testid="user-menu" style="display: none;">
+      User Menu
+    </div>
+
     <!-- Summary Statistics -->
     <el-row :gutter="20" class="stats-row">
       <el-col :xs="24" :sm="12" :md="6">

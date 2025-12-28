@@ -1,7 +1,7 @@
 // Simple focus test
 describe('Login Focus Test', () => {
   it('should focus the User ID field on page load', () => {
-    cy.visit('http://localhost:3000/login');
+    cy.visit('http://localhost/login');
     cy.wait(3000); // Wait for Vue app to load
     
     // Check if the User ID input field is focused

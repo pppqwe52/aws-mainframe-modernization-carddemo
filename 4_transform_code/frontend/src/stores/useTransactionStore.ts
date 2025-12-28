@@ -20,7 +20,7 @@ export const useTransactionStore = defineStore('transaction', () => {
   const filters = ref<TransactionFilters>({
     page: 0,
     pageSize: 10,
-    sortBy: 'tranDate',
+    sortBy: 'tranProcTs',
     sortDirection: 'DESC',
   });
   const report = ref<TransactionReport | null>(null);
@@ -165,7 +165,7 @@ export const useTransactionStore = defineStore('transaction', () => {
     filters.value = {
       page: 0,
       pageSize: 10,
-      sortBy: 'tranDate',
+      sortBy: 'tranProcTs',
       sortDirection: 'DESC',
     };
   }
@@ -200,7 +200,7 @@ export const useTransactionStore = defineStore('transaction', () => {
     filters.value = {
       page: 0,
       pageSize: 10,
-      sortBy: 'tranDate',
+      sortBy: 'tranProcTs',
       sortDirection: 'DESC',
     };
     report.value = null;

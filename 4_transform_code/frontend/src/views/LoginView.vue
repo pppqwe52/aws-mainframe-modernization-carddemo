@@ -27,6 +27,7 @@
             maxlength="8"
             show-word-limit
             data-testid="user-id-input"
+            input-style="data-testid: user-id-input-field"
             aria-label="使用者 ID"
             autofocus
             @keyup.enter="handleSubmit"
@@ -43,6 +44,7 @@
             show-password
             maxlength="100"
             data-testid="password-input"
+            input-style="data-testid: password-input-field"
             aria-label="密碼"
             @keyup.enter="handleSubmit"
           />
@@ -178,7 +180,11 @@ const handleSubmit = async () => {
   try {
     // Validate form with Element Plus
     const valid = await formRef.value.validate();
-    if (!valid) return;
+    if (!valid) {
+      // Set error message for failed validation
+      errorMessage.value = '請檢查輸入欄位';
+      return;
+    }
 
     // Additional validation with Zod schema
     const validatedData = signinSchema.parse(formData);

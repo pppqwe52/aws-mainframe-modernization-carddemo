@@ -191,15 +191,15 @@ Resources:
       NetworkMode: awsvpc
       RequiresCompatibilities:
         - FARGATE
-      Cpu: '512'
-      Memory: '1024'
+      Cpu: '1024'
+      Memory: '2048'
       ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
       TaskRoleArn: !GetAtt ECSTaskRole.Arn
       ContainerDefinitions:
         - Name: backend
           Image: !Ref BackendImageUri
           Essential: true
-          Memory: 1024
+          Memory: 2048
           PortMappings:
             - ContainerPort: 8080
               Protocol: tcp
@@ -233,7 +233,7 @@ Resources:
             Interval: 30
             Timeout: 5
             Retries: 3
-            StartPeriod: 60
+            StartPeriod: 120
 
   # ECS Task Definition for Frontend
   FrontendTaskDefinition:
@@ -281,7 +281,7 @@ Resources:
       ServiceName: !Sub ${EnvironmentName}-backend-service
       Cluster: !Ref ECSCluster
       TaskDefinition: !Ref BackendTaskDefinition
-      DesiredCount: 2
+      DesiredCount: 1
       LaunchType: FARGATE
       NetworkConfiguration:
         AwsvpcConfiguration:
@@ -311,7 +311,7 @@ Resources:
       ServiceName: !Sub ${EnvironmentName}-frontend-service
       Cluster: !Ref ECSCluster
       TaskDefinition: !Ref FrontendTaskDefinition
-      DesiredCount: 2
+      DesiredCount: 1
       LaunchType: FARGATE
       NetworkConfiguration:
         AwsvpcConfiguration:

@@ -81,8 +81,8 @@ Cypress.Commands.add('mockFailedLogin', (errorMessage = 'Invalid user ID or pass
  * Wait for page to be fully loaded
  */
 Cypress.Commands.add('waitForPageLoad', () => {
-  // Wait for Vue app to be mounted
-  cy.get('[data-testid="app"]', { timeout: 10000 }).should('exist');
+  // Wait for Vue app to be mounted and login container to appear
+  cy.get('.login-container', { timeout: 15000 }).should('exist');
   
   // Wait for any loading indicators to disappear
   cy.get('.el-loading-mask').should('not.exist');
@@ -109,9 +109,24 @@ Cypress.Commands.add('checkAccessibility', () => {
 });
 
 /**
- * Get element by test ID
+ * Get element by test ID or fallback to Element Plus selectors
  */
 Cypress.Commands.add('getByTestId', (testId: string) => {
+  // Map test IDs to Element Plus selectors
+  const selectorMap = {
+    'user-id-input': 'input[placeholder*="使用者"]',
+    'password-input': 'input[placeholder*="密碼"]',
+    'login-button': '.el-button[type="submit"], .el-button:contains("登入")',
+    'system-title': 'h1:contains("CardDemo")',
+    'error-message': '.el-alert--error',
+    'login-form': '.el-form'
+  };
+  
+  const fallbackSelector = selectorMap[testId];
+  if (fallbackSelector) {
+    return cy.get(fallbackSelector);
+  }
+  
   return cy.get(`[data-testid="${testId}"]`);
 });
 

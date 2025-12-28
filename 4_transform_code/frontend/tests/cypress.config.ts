@@ -4,8 +4,8 @@ import webpack from '@cypress/webpack-preprocessor';
 
 export default defineConfig({
   e2e: {
-    baseUrl: 'http://localhost:3000',
-    specPattern: 'features/**/*.feature',
+    baseUrl: 'http://localhost',
+    specPattern: ['features/**/*.feature', '*.spec.js'],
     supportFile: 'support/e2e.ts',
     viewportWidth: 1280,
     viewportHeight: 720,
@@ -13,7 +13,6 @@ export default defineConfig({
     async setupNodeEvents(on, config) {
       await addCucumberPreprocessorPlugin(on, config);
       
-      // 🔧 macOS 專用的瀏覽器啟動參數
       on('before:browser:launch', (browser, launchOptions) => {
         if (browser.name === 'chrome') {
           launchOptions.args.push('--disable-gpu');

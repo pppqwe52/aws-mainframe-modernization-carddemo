@@ -232,7 +232,7 @@ const currentPage = ref(1);
 const currentPageSize = ref(10);
 
 // Sorting
-const sortBy = ref<string>('tranDate');
+const sortBy = ref<string>('tranProcTs');
 const sortDirection = ref<'ASC' | 'DESC'>('DESC');
 
 /**
@@ -328,19 +328,36 @@ const handleDateRangeChange = (value: [string, string] | null) => {
  */
 const loadTransactions = async () => {
   try {
-    await transactionStore.fetchTransactions({
+    const params = {
       page: currentPage.value - 1, // Backend uses 0-based indexing
       pageSize: currentPageSize.value,
-      startDate: filters.value.startDate || undefined,
-      endDate: filters.value.endDate || undefined,
-      cardNum: filters.value.cardNum || undefined,
-      transactionType: filters.value.transactionType || undefined,
-      minAmount: filters.value.minAmount,
-      maxAmount: filters.value.maxAmount,
       sortBy: sortBy.value,
       sortDirection: sortDirection.value,
-    });
+    };
+
+    // Add filters only if they have values
+    if (filters.value.startDate) {
+      params.startDate = filters.value.startDate + 'T00:00:00';
+    }
+    if (filters.value.endDate) {
+      params.endDate = filters.value.endDate + 'T23:59:59';
+    }
+    if (filters.value.cardNum) {
+      params.cardNum = filters.value.cardNum;
+    }
+    if (filters.value.transactionType) {
+      params.tranTypeCd = filters.value.transactionType;
+    }
+    if (filters.value.minAmount !== undefined && filters.value.minAmount !== null) {
+      params.minAmount = filters.value.minAmount;
+    }
+    if (filters.value.maxAmount !== undefined && filters.value.maxAmount !== null) {
+      params.maxAmount = filters.value.maxAmount;
+    }
+
+    await transactionStore.fetchTransactions(params);
   } catch (error) {
+    console.error('載入交易列表失敗:', error);
     ElMessage.error('載入交易列表失敗');
   }
 };
@@ -367,7 +384,7 @@ const handleReset = () => {
   };
   dateRange.value = null;
   currentPage.value = 1;
-  sortBy.value = 'tranDate';
+  sortBy.value = 'tranProcTs';
   sortDirection.value = 'DESC';
   loadTransactions();
 };
@@ -397,7 +414,7 @@ const handleSortChange = ({ prop, order }: { prop: string; order: string | null 
     sortBy.value = prop;
     sortDirection.value = order === 'ascending' ? 'ASC' : 'DESC';
   } else {
-    sortBy.value = 'tranDate';
+    sortBy.value = 'tranProcTs';
     sortDirection.value = 'DESC';
   }
   loadTransactions();

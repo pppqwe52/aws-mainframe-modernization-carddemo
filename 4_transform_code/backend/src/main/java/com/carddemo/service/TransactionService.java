@@ -58,10 +58,14 @@ public class TransactionService {
         int page = filterDto.getPage() != null ? filterDto.getPage() : 0;
         int pageSize = filterDto.getPageSize() != null ? filterDto.getPageSize() : 20;
         
+        // Validate pagination parameters
+        if (page < 0) page = 0;
+        if (pageSize <= 0 || pageSize > 100) pageSize = 20;
+        
         log.info("Pagination parameters - page: {}, pageSize: {}", page, pageSize);
         
         // Set default sort if not provided
-        String sortBy = filterDto.getSortBy() != null ? filterDto.getSortBy() : "tranDate";
+        String sortBy = filterDto.getSortBy() != null ? filterDto.getSortBy() : "tranProcTs";
         String sortDirection = filterDto.getSortDirection() != null ? filterDto.getSortDirection() : "DESC";
         
         Sort sort = Sort.by(Sort.Direction.fromString(sortDirection), sortBy);
@@ -80,20 +84,12 @@ public class TransactionService {
         
         Page<Transaction> transactionPage = transactionRepository.findAll(spec, pageable);
         
-        log.info("Pagination parameters - page: {}, pageSize: {}", page, pageSize);
-        log.info("Found {} transactions, totalPages: {}, currentPage: {}, pageSize: {}, contentSize: {}", 
+        log.info("Query result - totalElements: {}, totalPages: {}, currentPage: {}, pageSize: {}, contentSize: {}", 
                 transactionPage.getTotalElements(), 
                 transactionPage.getTotalPages(),
                 transactionPage.getNumber(),
                 transactionPage.getSize(),
                 transactionPage.getContent().size());
-        
-        // Debug: Test simple pagination without specification
-        Page<Transaction> simplePage = transactionRepository.findAll(pageable);
-        log.info("Simple pagination test - totalElements: {}, totalPages: {}, contentSize: {}", 
-                simplePage.getTotalElements(), 
-                simplePage.getTotalPages(),
-                simplePage.getContent().size());
         
         return transactionPage.map(this::convertToDto);
     }
@@ -158,9 +154,9 @@ public class TransactionService {
         // Generate transaction ID
         String transactionId = generateTransactionId();
         
-        // Set transaction date to current time if not provided
-        LocalDateTime tranDate = requestDto.getTranDate() != null ? 
-                requestDto.getTranDate() : LocalDateTime.now();
+        // Set transaction date to current time (always use current time for new transactions)
+        LocalDateTime currentTime = LocalDateTime.now();
+        LocalDateTime tranDate = currentTime;
         
         // Create transaction entity
         Transaction transaction = Transaction.builder()
@@ -176,8 +172,8 @@ public class TransactionService {
                 .tranMerchantCity(requestDto.getTranMerchantCity())
                 .tranMerchantZip(requestDto.getTranMerchantZip())
                 .tranDate(tranDate)
-                .tranOrigTs(requestDto.getTranOrigTs() != null ? requestDto.getTranOrigTs() : tranDate)
-                .tranProcTs(LocalDateTime.now())
+                .tranOrigTs(currentTime)
+                .tranProcTs(currentTime)
                 .card(card)
                 .build();
         

@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "description": "BDD tests for CardDemo frontend login functionality",
   "scripts": {
-    "test:bdd": "cypress run --browser chrome",
+    "test:bdd": "cypress run --browser chrome --spec \"features/**/*.feature\"",
     "test:bdd:open": "cypress open --browser chrome",
-    "test:bdd:headed": "cypress run --browser chrome --headed",
-    "test:bdd:headless": "cypress run --browser chrome --headless"
+    "test:bdd:headed": "cypress run --browser chrome --headed --spec \"features/**/*.feature\"",
+    "test:basic": "cypress run --browser chrome --spec \"basic-login.spec.js\"",
+    "test:basic:open": "cypress open --browser chrome --spec \"basic-login.spec.js\""
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^20.1.2",
