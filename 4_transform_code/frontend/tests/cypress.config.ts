@@ -4,7 +4,7 @@ import webpack from '@cypress/webpack-preprocessor';
 
 export default defineConfig({
   e2e: {
-    baseUrl: 'http://localhost',
+    baseUrl: 'http://localhost:3000',
     specPattern: ['features/**/*.feature', '*.spec.js'],
     supportFile: 'support/e2e.ts',
     viewportWidth: 1280,

@@ -29,8 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Tests REST API endpoints for authentication corresponding to COBOL CC00 transaction
  * Covers HTTP layer validation and response handling
  */
-@WebMvcTest(controllers = AuthController.class, 
-    excludeAutoConfiguration = {SecurityAutoConfiguration.class})
+@WebMvcTest(controllers = AuthController.class)
 @DisplayName("AuthController Tests - Login API (CC00/COSGN00C)")
 class AuthControllerTest {
 
@@ -39,6 +38,12 @@ class AuthControllerTest {
     
     @MockBean
     private AuthService authService;
+    
+    @MockBean
+    private com.carddemo.security.JwtTokenProvider jwtTokenProvider;
+    
+    @MockBean
+    private com.carddemo.security.JwtAuthenticationFilter jwtAuthenticationFilter;
     
     @Autowired
     private ObjectMapper objectMapper;

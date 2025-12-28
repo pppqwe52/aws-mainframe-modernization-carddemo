@@ -7,7 +7,9 @@
     "test:bdd:open": "cypress open --browser chrome",
     "test:bdd:headed": "cypress run --browser chrome --headed --spec \"features/**/*.feature\"",
     "test:basic": "cypress run --browser chrome --spec \"basic-login.spec.js\"",
-    "test:basic:open": "cypress open --browser chrome --spec \"basic-login.spec.js\""
+    "test:basic:open": "cypress open --browser chrome --spec \"basic-login.spec.js\"",
+    "test:transaction": "cypress run --browser chrome --spec \"features/transaction-add.feature\"",
+    "test:transaction:open": "cypress open --browser chrome --spec \"features/transaction-add.feature\""
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^20.1.2",
