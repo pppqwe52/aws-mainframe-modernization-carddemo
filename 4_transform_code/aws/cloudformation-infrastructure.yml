@@ -134,25 +134,6 @@ Resources:
       SubnetId: !Ref PublicSubnet2
       RouteTableId: !Ref PublicRouteTable
 
-  # NAT Gateway for private subnets
-  NATGatewayEIP:
-    Type: AWS::EC2::EIP
-    DependsOn: AttachGateway
-    Properties:
-      Domain: vpc
-      Tags:
-        - Key: Name
-          Value: !Sub ${EnvironmentName}-nat-eip
-
-  NATGateway:
-    Type: AWS::EC2::NatGateway
-    Properties:
-      AllocationId: !GetAtt NATGatewayEIP.AllocationId
-      SubnetId: !Ref PublicSubnet1
-      Tags:
-        - Key: Name
-          Value: !Sub ${EnvironmentName}-nat
-
   PrivateRouteTable:
     Type: AWS::EC2::RouteTable
     Properties:
@@ -160,13 +141,6 @@ Resources:
       Tags:
         - Key: Name
           Value: !Sub ${EnvironmentName}-private-rt
-
-  PrivateRoute:
-    Type: AWS::EC2::Route
-    Properties:
-      RouteTableId: !Ref PrivateRouteTable
-      DestinationCidrBlock: 0.0.0.0/0
-      NatGatewayId: !Ref NATGateway
 
   PrivateSubnet1RouteTableAssociation:
     Type: AWS::EC2::SubnetRouteTableAssociation
@@ -228,20 +202,6 @@ Resources:
         - Key: Name
           Value: !Sub ${EnvironmentName}-rds-sg
 
-  RedisSecurityGroup:
-    Type: AWS::EC2::SecurityGroup
-    Properties:
-      GroupDescription: Security group for ElastiCache Redis
-      VpcId: !Ref VPC
-      SecurityGroupIngress:
-        - IpProtocol: tcp
-          FromPort: 6379
-          ToPort: 6379
-          SourceSecurityGroupId: !Ref ECSSecurityGroup
-      Tags:
-        - Key: Name
-          Value: !Sub ${EnvironmentName}-redis-sg
-
   # RDS Subnet Group
   DBSubnetGroup:
     Type: AWS::RDS::DBSubnetGroup
@@ -254,24 +214,13 @@ Resources:
         - Key: Name
           Value: !Sub ${EnvironmentName}-db-subnet-group
 
-  # ElastiCache Subnet Group
-  CacheSubnetGroup:
-    Type: AWS::ElastiCache::SubnetGroup
-    Properties:
-      Description: Subnet group for ElastiCache Redis
-      SubnetIds:
-        - !Ref DatabaseSubnet1
-        - !Ref DatabaseSubnet2
-      CacheSubnetGroupName: !Sub ${EnvironmentName}-cache-subnet-group
-
-
   # RDS PostgreSQL Instance
   RDSInstance:
     Type: AWS::RDS::DBInstance
     Properties:
       DBInstanceIdentifier: !Sub ${EnvironmentName}-postgres
       Engine: postgres
-      EngineVersion: '15.4'
+      EngineVersion: '15.7'
       DBInstanceClass: db.t3.micro
       AllocatedStorage: 20
       StorageType: gp3
@@ -293,31 +242,6 @@ Resources:
       Tags:
         - Key: Name
           Value: !Sub ${EnvironmentName}-rds
-
-  # ElastiCache Redis Cluster
-  RedisReplicationGroup:
-    Type: AWS::ElastiCache::ReplicationGroup
-    Properties:
-      ReplicationGroupId: !Sub ${EnvironmentName}-redis
-      ReplicationGroupDescription: Redis cluster for CardDemo caching
-      Engine: redis
-      EngineVersion: '7.0'
-      CacheNodeType: cache.t3.micro
-      NumCacheClusters: 2
-      AutomaticFailoverEnabled: true
-      MultiAZEnabled: true
-      CacheSubnetGroupName: !Ref CacheSubnetGroup
-      SecurityGroupIds:
-        - !Ref RedisSecurityGroup
-      AtRestEncryptionEnabled: true
-      TransitEncryptionEnabled: true
-      SnapshotRetentionLimit: 5
-      SnapshotWindow: '03:00-05:00'
-      PreferredMaintenanceWindow: 'sun:05:00-sun:07:00'
-      AutoMinorVersionUpgrade: true
-      Tags:
-        - Key: Name
-          Value: !Sub ${EnvironmentName}-redis
 
 Outputs:
   VPCId:
@@ -385,15 +309,3 @@ Outputs:
     Value: !GetAtt RDSInstance.Endpoint.Port
     Export:
       Name: !Sub ${EnvironmentName}-RDSPort
-
-  RedisEndpoint:
-    Description: Redis Primary Endpoint
-    Value: !GetAtt RedisReplicationGroup.PrimaryEndPoint.Address
-    Export:
-      Name: !Sub ${EnvironmentName}-RedisEndpoint
-
-  RedisPort:
-    Description: Redis Port
-    Value: !GetAtt RedisReplicationGroup.PrimaryEndPoint.Port
-    Export:
-      Name: !Sub ${EnvironmentName}-RedisPort

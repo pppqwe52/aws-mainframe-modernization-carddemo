@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
  * Requirements: 7.1
  */
 @Slf4j
-@Component
+// @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "management.health.redis.enabled", havingValue = "true", matchIfMissing = true)
 public class RedisHealthIndicator implements HealthIndicator {

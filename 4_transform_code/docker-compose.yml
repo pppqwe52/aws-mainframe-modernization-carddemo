@@ -38,33 +38,7 @@ services:
           cpus: '0.5'
           memory: 512M
 
-  # Redis Cache Service
-  # Used for caching frequently accessed data
-  redis:
-    image: redis:7-alpine
-    container_name: carddemo-redis
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis123}
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
-    networks:
-      - carddemo-network
-    healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
-    restart: unless-stopped
-    deploy:
-      resources:
-        limits:
-          cpus: '0.5'
-          memory: 512M
-        reservations:
-          cpus: '0.25'
-          memory: 256M
+
 
   # Backend Service (Spring Boot)
   # Corresponds to COBOL programs (COSGN00C, COMEN01C, etc.)
@@ -91,11 +65,6 @@ services:
       # JWT Configuration
       JWT_SECRET: ${JWT_SECRET:-carddemo-production-secret-key-change-this-in-production}
       
-      # Redis Configuration
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: 6379
-      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123}
-      
       # JVM Options
       JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx1024m -XX:+UseG1GC -XX:MaxGCPauseMillis=200}
       
@@ -109,8 +78,6 @@ services:
       - "${BACKEND_PORT:-8080}:8080"
     depends_on:
       postgres:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     networks:
       - carddemo-network
@@ -156,7 +123,7 @@ services:
     networks:
       - carddemo-network
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:80/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:80/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -187,9 +154,6 @@ networks:
 volumes:
   postgres_data:
     name: carddemo-postgres-data
-    driver: local
-  redis_data:
-    name: carddemo-redis-data
     driver: local
   backend_logs:
     name: carddemo-backend-logs

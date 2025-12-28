@@ -1,5 +1,10 @@
 package com.carddemo.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -14,7 +19,6 @@ import java.util.List;
 
 /**
  * Data Transfer Object for Account
- * Implements Serializable for Redis caching
  * 
  * Requirements: 2.1, 2.3, 4.5
  */
@@ -61,14 +65,23 @@ public class AccountDto implements Serializable {
     @NotNull(message = "Account open date is required")
     @PastOrPresent(message = "Account open date must be in the past or present")
     @Schema(description = "Account open date", example = "2024-01-01", required = true)
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
     private LocalDate acctOpenDate;
     
     @NotNull(message = "Account expiration date is required")
     @Future(message = "Account expiration date must be in the future")
     @Schema(description = "Account expiration date", example = "2027-01-01", required = true)
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
     private LocalDate acctExpirationDate;
     
     @Schema(description = "Account reissue date", example = "2026-01-01")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    @JsonSerialize(using = LocalDateSerializer.class)
+    @JsonDeserialize(using = LocalDateDeserializer.class)
     private LocalDate acctReissueDate;
     
     @NotNull(message = "Current cycle credit is required")

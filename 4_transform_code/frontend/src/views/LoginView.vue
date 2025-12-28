@@ -1,9 +1,9 @@
 <template>
-  <div class="login-container">
+  <div class="login-container" data-testid="app">
     <el-card class="login-card" shadow="always">
       <template #header>
         <div class="card-header">
-          <h1 class="login-title">CardDemo 系統登入</h1>
+          <h1 class="login-title" data-testid="system-title">CardDemo 系統登入</h1>
           <p class="login-subtitle">信用卡管理系統</p>
         </div>
       </template>
@@ -14,16 +14,21 @@
         :rules="formRules"
         label-position="top"
         size="large"
+        data-testid="login-form"
         @submit.prevent="handleSubmit"
       >
         <el-form-item label="使用者 ID" prop="userId">
           <el-input
+            ref="userIdInputRef"
             v-model="formData.userId"
             placeholder="請輸入使用者 ID"
             :prefix-icon="User"
             :disabled="loading"
             maxlength="8"
             show-word-limit
+            data-testid="user-id-input"
+            aria-label="使用者 ID"
+            autofocus
             @keyup.enter="handleSubmit"
           />
         </el-form-item>
@@ -37,6 +42,8 @@
             :disabled="loading"
             show-password
             maxlength="100"
+            data-testid="password-input"
+            aria-label="密碼"
             @keyup.enter="handleSubmit"
           />
         </el-form-item>
@@ -48,6 +55,7 @@
             :disabled="loading"
             native-type="submit"
             class="login-button"
+            data-testid="login-button"
           >
             {{ loading ? '登入中...' : '登入' }}
           </el-button>
@@ -59,6 +67,8 @@
           type="error"
           :closable="true"
           show-icon
+          data-testid="error-message"
+          role="alert"
           @close="errorMessage = ''"
         />
       </el-form>
@@ -74,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue';
+import { ref, reactive, onMounted, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { User, Lock, InfoFilled } from '@element-plus/icons-vue';
@@ -101,6 +111,9 @@ const authStore = useAuthStore();
 
 // Form reference for validation
 const formRef = ref<FormInstance>();
+
+// User ID input reference for auto-focus
+const userIdInputRef = ref();
 
 // Form data
 const formData = reactive<SigninFormData>({
@@ -141,6 +154,19 @@ const formRules: FormRules = {
     }
   ]
 };
+
+/**
+ * Auto-focus the User ID field when component mounts
+ */
+onMounted(async () => {
+  await nextTick();
+  // Use Element Plus's focus method
+  setTimeout(() => {
+    if (userIdInputRef.value) {
+      userIdInputRef.value.focus();
+    }
+  }, 500); // Increased delay to ensure DOM is fully ready
+});
 
 /**
  * Handle form submission

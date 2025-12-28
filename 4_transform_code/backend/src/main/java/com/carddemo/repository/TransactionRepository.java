@@ -4,6 +4,7 @@ import com.carddemo.entity.Transaction;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -21,7 +22,7 @@ import java.util.List;
  * Requirements: 3.1
  */
 @Repository
-public interface TransactionRepository extends JpaRepository<Transaction, String> {
+public interface TransactionRepository extends JpaRepository<Transaction, String>, JpaSpecificationExecutor<Transaction> {
     
     /**
      * Find transactions by card number with pagination
@@ -102,37 +103,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
      */
     Page<Transaction> findByTranSource(String source, Pageable pageable);
     
-    /**
-     * Find transactions with multiple filters
-     * Custom query to support complex filtering scenarios
-     * 
-     * @param cardNum Card number (optional)
-     * @param startDate Start date (optional)
-     * @param endDate End date (optional)
-     * @param tranTypeCd Transaction type code (optional)
-     * @param tranCatCd Transaction category code (optional)
-     * @param minAmount Minimum amount (optional)
-     * @param maxAmount Maximum amount (optional)
-     * @param pageable Pagination parameters
-     * @return Page of transactions matching filters
-     */
-    @Query("SELECT t FROM Transaction t WHERE " +
-           "(:cardNum IS NULL OR t.tranCardNum = :cardNum) AND " +
-           "(:startDate IS NULL OR t.tranDate >= :startDate) AND " +
-           "(:endDate IS NULL OR t.tranDate <= :endDate) AND " +
-           "(:tranTypeCd IS NULL OR t.tranTypeCd = :tranTypeCd) AND " +
-           "(:tranCatCd IS NULL OR t.tranCatCd = :tranCatCd) AND " +
-           "(:minAmount IS NULL OR t.tranAmt >= :minAmount) AND " +
-           "(:maxAmount IS NULL OR t.tranAmt <= :maxAmount)")
-    Page<Transaction> findByFilters(
-            @Param("cardNum") String cardNum,
-            @Param("startDate") LocalDateTime startDate,
-            @Param("endDate") LocalDateTime endDate,
-            @Param("tranTypeCd") String tranTypeCd,
-            @Param("tranCatCd") String tranCatCd,
-            @Param("minAmount") BigDecimal minAmount,
-            @Param("maxAmount") BigDecimal maxAmount,
-            Pageable pageable);
+    // Removed findByFilters - now using JpaSpecificationExecutor for dynamic queries
     
     /**
      * Calculate sum of transaction amounts by card number

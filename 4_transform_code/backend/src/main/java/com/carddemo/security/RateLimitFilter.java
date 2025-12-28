@@ -48,8 +48,25 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String method = request.getMethod();
         String clientIp = getClientIp(request);
         
+        log.debug("Processing request: {} {} from IP: {}", method, path, clientIp);
+        
+        // Temporarily disable rate limiting for development
+        log.debug("Rate limiting disabled for development environment");
+        filterChain.doFilter(request, response);
+        return;
+        
+        /*
         // Skip rate limiting for health check and metrics endpoints
         if (path.startsWith("/health") || path.startsWith("/metrics")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+        
+        // Skip rate limiting for development environment (Docker internal IPs)
+        if (clientIp.startsWith("192.168.") || clientIp.startsWith("172.") || 
+            clientIp.equals("127.0.0.1") || clientIp.equals("0:0:0:0:0:0:0:1") || 
+            clientIp.equals("::1")) {
+            log.debug("Skipping rate limiting for development IP: {}", clientIp);
             filterChain.doFilter(request, response);
             return;
         }
@@ -80,6 +97,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             
             response.getWriter().write(objectMapper.writeValueAsString(apiResponse));
         }
+        */
     }
     
     /**

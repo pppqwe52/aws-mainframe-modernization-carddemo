@@ -45,11 +45,11 @@ export const useAccountStore = defineStore('account', () => {
       const response = await accountApi.getAccounts(params);
 
       if (response.success && response.data) {
-        accounts.value = response.data.data;
-        total.value = response.data.total;
-        page.value = response.data.page;
-        pageSize.value = response.data.pageSize;
-        totalPages.value = response.data.totalPages;
+        accounts.value = response.data.accounts || [];
+        total.value = response.data.totalItems || 0;
+        page.value = response.data.currentPage || 0;
+        pageSize.value = params?.pageSize || 10;
+        totalPages.value = response.data.totalPages || 0;
       } else {
         throw new Error(response.message || 'Failed to fetch accounts');
       }

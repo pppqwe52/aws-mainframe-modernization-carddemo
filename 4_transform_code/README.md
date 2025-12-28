@@ -20,11 +20,9 @@ This project transforms the legacy COBOL/CICS CardDemo mainframe application int
     │(Vue 3)  │◄───────────────────┤(Spring) │
     └─────────┘                    └────┬────┘
                                         │
-                         ┌──────────────┴──────────────┐
-                         │                             │
-                    ┌────▼────┐                  ┌────▼────┐
-                    │Postgres │                  │  Redis  │
-                    └─────────┘                  └─────────┘
+                                   ┌────▼────┐
+                                   │Postgres │
+                                   └─────────┘
 ```
 
 ## Technology Stack
@@ -35,7 +33,6 @@ This project transforms the legacy COBOL/CICS CardDemo mainframe application int
 - Spring Security 6
 - Spring Data JPA
 - PostgreSQL 15
-- Redis 7
 - JWT Authentication
 - Flyway Migrations
 - Maven
@@ -54,7 +51,6 @@ This project transforms the legacy COBOL/CICS CardDemo mainframe application int
 - Docker & Docker Compose
 - AWS ECS
 - AWS RDS (PostgreSQL)
-- AWS ElastiCache (Redis)
 - AWS ALB
 - GitHub Actions CI/CD
 
@@ -108,10 +104,9 @@ This project transforms the legacy COBOL/CICS CardDemo mainframe application int
 docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
 
 # Services will be available at:
-# - Frontend: http://localhost:5173
+# - Frontend: http://localhost
 # - Backend API: http://localhost:8080/api
 # - PostgreSQL: localhost:5432
-# - Redis: localhost:6379
 # - pgAdmin: http://localhost:5050
 ```
 
@@ -170,9 +165,6 @@ Create a `.env` file in the root directory:
 POSTGRES_DB=carddemo
 POSTGRES_USER=carddemo
 POSTGRES_PASSWORD=your_secure_password
-
-# Redis
-REDIS_PASSWORD=your_redis_password
 
 # Backend
 JWT_SECRET=your_jwt_secret_key
@@ -270,7 +262,6 @@ docker logs carddemo-frontend
 
 ## Performance
 
-- Redis caching for frequently accessed data
 - Database connection pooling
 - Frontend code splitting and lazy loading
 - Static asset caching
@@ -281,9 +272,8 @@ docker logs carddemo-frontend
 ### Backend won't start
 
 1. Check PostgreSQL is running: `docker-compose ps postgres`
-2. Check Redis is running: `docker-compose ps redis`
-3. Verify database credentials in environment variables
-4. Check logs: `docker-compose logs backend`
+2. Verify database credentials in environment variables
+3. Check logs: `docker-compose logs backend`
 
 ### Frontend won't build
 

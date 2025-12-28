@@ -12,7 +12,6 @@ import java.time.LocalDate;
 
 /**
  * Data Transfer Object for Customer
- * Implements Serializable for Redis caching
  * 
  * Requirements: 2.1, 4.5
  */

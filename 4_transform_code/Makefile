@@ -55,7 +55,7 @@ up-dev: ## Start all services in development mode
 	@echo "$(BLUE)Starting services in development mode...$(NC)"
 	docker-compose -f docker-compose.yml -f docker-compose.dev.yml up -d
 	@echo "$(GREEN)Development services started!$(NC)"
-	@echo "Frontend Dev: http://localhost:5173"
+	@echo "Frontend Dev: http://localhost"
 	@echo "Backend: http://localhost:8080/api"
 	@echo "pgAdmin: http://localhost:5050"
 

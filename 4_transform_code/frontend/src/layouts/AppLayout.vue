@@ -48,6 +48,11 @@
           <template #title>交易記錄</template>
         </el-menu-item>
 
+        <el-menu-item index="/cards">
+          <el-icon><CreditCard /></el-icon>
+          <template #title>信用卡管理</template>
+        </el-menu-item>
+
         <el-menu-item v-if="authStore.isAdmin" index="/admin">
           <el-icon><Setting /></el-icon>
           <template #title>系統管理</template>
@@ -189,6 +194,7 @@ const activeMenu = computed(() => {
   // Match the base path for menu highlighting
   if (path.startsWith('/accounts')) return '/accounts';
   if (path.startsWith('/transactions')) return '/transactions';
+  if (path.startsWith('/cards')) return '/cards';
   if (path.startsWith('/admin')) return '/admin';
   return '/dashboard';
 });
@@ -197,6 +203,7 @@ const activeMenu = computed(() => {
 const currentPageTitle = computed(() => {
   if (route.path.startsWith('/accounts')) return '帳戶管理';
   if (route.path.startsWith('/transactions')) return '交易記錄';
+  if (route.path.startsWith('/cards')) return '信用卡管理';
   if (route.path.startsWith('/admin')) return '系統管理';
   return '儀表板';
 });

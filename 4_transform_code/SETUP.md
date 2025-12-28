@@ -176,7 +176,7 @@ The project follows this structure:
    ```
 
 4. **Access Applications:**
-   - Frontend: http://localhost (production) or http://localhost:5173 (dev)
+   - Frontend: http://localhost (production) or http://localhost (dev)
    - Backend API: http://localhost:8080/api
    - API Docs: http://localhost:8080/api/swagger-ui.html
    - pgAdmin: http://localhost:5050 (dev only)

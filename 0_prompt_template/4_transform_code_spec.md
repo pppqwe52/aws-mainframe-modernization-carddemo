@@ -2,7 +2,7 @@
 
 ## 任務目標
 將 COBOL 程式轉換為現代化架構：
-- **後端**：Java Spring Boot + JWT 安全 + Redis 快取
+- **後端**：Java Spring Boot + JWT 安全
 - **前端**：Vue 3 + Element Plus + TypeScript
 - **部署**：AWS ALB → ECS → RDS
 

@@ -1,6 +1,5 @@
 package com.carddemo.service;
 
-import com.carddemo.config.CacheConfig;
 import com.carddemo.dto.AccountDto;
 import com.carddemo.dto.CardDto;
 import com.carddemo.dto.CustomerDto;
@@ -11,8 +10,6 @@ import com.carddemo.repository.AccountRepository;
 import com.carddemo.repository.CardRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,12 +21,9 @@ import java.util.stream.Collectors;
 
 /**
  * Service for Account management operations
- * Implements caching for frequently accessed account data
  * 
  * Requirements:
  * - 2.1: Account retrieval with associated data
- * - 2.2: Redis caching for performance
- * - 2.3: Cache invalidation on updates
  * - 2.4: Pagination support
  */
 @Service
@@ -56,13 +50,11 @@ public class AccountService {
     }
 
     /**
-     * Get account by ID with caching
-     * Cached in Redis with 5-minute TTL
+     * Get account by ID
      * 
      * @param accountId Account ID
      * @return AccountDto or null if not found
      */
-    @Cacheable(value = CacheConfig.ACCOUNT_CACHE, key = "#accountId", unless = "#result == null")
     public AccountDto getAccountById(String accountId) {
         log.debug("Fetching account by ID: {}", accountId);
         return accountRepository.findById(accountId)
@@ -86,14 +78,12 @@ public class AccountService {
 
     /**
      * Update existing account
-     * Evicts cache entry for the updated account
      * 
      * @param accountId Account ID
      * @param accountDto Updated account data
      * @return Updated AccountDto or null if not found
      */
     @Transactional
-    @CacheEvict(value = CacheConfig.ACCOUNT_CACHE, key = "#accountId")
     public AccountDto updateAccount(String accountId, AccountDto accountDto) {
         log.debug("Updating account: {}", accountId);
         return accountRepository.findById(accountId)
@@ -107,13 +97,11 @@ public class AccountService {
 
     /**
      * Delete account (soft delete by setting status to 'N')
-     * Evicts cache entry for the deleted account
      * 
      * @param accountId Account ID
      * @return true if deleted, false if not found
      */
     @Transactional
-    @CacheEvict(value = CacheConfig.ACCOUNT_CACHE, key = "#accountId")
     public boolean deleteAccount(String accountId) {
         log.debug("Deleting account: {}", accountId);
         return accountRepository.findById(accountId)

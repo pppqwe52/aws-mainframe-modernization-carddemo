@@ -103,6 +103,25 @@ const routes: RouteRecordRaw[] = [
           requiresAuth: true,
           title: '交易詳情 - CardDemo'
         }
+      },
+      {
+        path: 'cards',
+        name: 'CardManagement',
+        component: () => import('@/views/CardManagementView.vue'),
+        meta: { 
+          requiresAuth: true,
+          title: '信用卡管理 - CardDemo'
+        }
+      },
+      {
+        path: 'admin',
+        name: 'SystemAdmin',
+        component: () => import('@/views/SystemAdminView.vue'),
+        meta: { 
+          requiresAuth: true,
+          requiresAdmin: true,
+          title: '系統管理 - CardDemo'
+        }
       }
     ]
   },

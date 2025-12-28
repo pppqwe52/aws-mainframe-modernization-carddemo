@@ -118,8 +118,7 @@ class ActuatorEndpointsTest {
     /**
      * Test that custom health indicators are included in health endpoint
      * 
-     * Verifies that DatabaseHealthIndicator, RedisHealthIndicator, and
-     * ApplicationHealthIndicator are properly registered
+     * Verifies that DatabaseHealthIndicator and ApplicationHealthIndicator are properly registered
      */
     @Test
     void testCustomHealthIndicators() throws Exception {

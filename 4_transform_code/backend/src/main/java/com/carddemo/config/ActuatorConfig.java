@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Configuration;
  * 
  * Custom health indicators:
  * - DatabaseHealthIndicator - PostgreSQL connection health
- * - RedisHealthIndicator - Redis cache connection health
  * - ApplicationHealthIndicator - JVM memory and application status
  * 
  * Configuration is primarily done through application.yml:

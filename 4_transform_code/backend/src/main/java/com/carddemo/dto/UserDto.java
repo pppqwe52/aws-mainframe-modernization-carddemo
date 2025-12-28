@@ -1,5 +1,6 @@
 package com.carddemo.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -55,6 +56,7 @@ public class UserDto {
      * 
      * @return First name + Last name
      */
+    @JsonIgnore
     public String getFullName() {
         if (lastName != null && !lastName.trim().isEmpty()) {
             return firstName + " " + lastName;

@@ -25,28 +25,7 @@ spring:
     locations: classpath:db/migration
     validate-on-migrate: true
     clean-disabled: false
-  
-  # Redis Configuration
-  data:
-    redis:
-      host: ${SPRING_DATA_REDIS_HOST:localhost}
-      port: ${SPRING_DATA_REDIS_PORT:6379}
-      password: ${SPRING_DATA_REDIS_PASSWORD:dev123}
-      timeout: 2000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 4
-          min-idle: 2
-          max-wait: -1ms
-  
-  cache:
-    type: redis
-    redis:
-      time-to-live: 60000  # 1 minute TTL for development
-      cache-null-values: false
-      use-key-prefix: true
-      key-prefix: "carddemo:dev:"
+
   
   devtools:
     restart:
@@ -128,7 +107,6 @@ logging:
     org.springframework.security: DEBUG
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-    org.springframework.cache: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
   file:

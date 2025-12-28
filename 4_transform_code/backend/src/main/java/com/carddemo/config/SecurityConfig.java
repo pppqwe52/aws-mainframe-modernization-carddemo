@@ -173,7 +173,7 @@ public class SecurityConfig {
         // Production: Should be set to actual frontend domain
         configuration.setAllowedOrigins(Arrays.asList(
             "http://localhost:3000",      // React dev server
-            "http://localhost:5173",      // Vite dev server
+            "http://localhost",      // Vite dev server
             "http://localhost:8080",      // Local testing
             "http://localhost:4200"       // Angular dev server (backup)
         ));

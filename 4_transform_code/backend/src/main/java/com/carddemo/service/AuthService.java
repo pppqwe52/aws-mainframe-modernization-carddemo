@@ -1,6 +1,5 @@
 package com.carddemo.service;
 
-import com.carddemo.config.CacheConfig;
 import com.carddemo.dto.SigninRequestDto;
 import com.carddemo.dto.SigninResponseDto;
 import com.carddemo.dto.UserDto;
@@ -10,7 +9,6 @@ import com.carddemo.repository.UserSecurityRepository;
 import com.carddemo.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -228,7 +226,7 @@ public class AuthService {
         log.info("User signout: userId={}", userId);
         
         // Future: Can implement token blacklist mechanism here
-        // For example: Add token to Redis blacklist until token expires
+        // For example: Add token to database blacklist until token expires
         
         // Currently JWT Token is stateless, logout is mainly handled by frontend:
         // 1. Clear token from httpOnly cookie
@@ -240,15 +238,13 @@ public class AuthService {
      * Get current user information
      * 
      * Retrieves user details for the authenticated user
-     * Cached in Redis with 10-minute TTL
      * 
      * @param userId User ID from JWT token
      * @return User information
      * @throws AuthenticationException if user not found
      * 
-     * Requirements: 1.2, 2.2
+     * Requirements: 1.2
      */
-    @Cacheable(value = CacheConfig.USER_CACHE, key = "#userId", unless = "#result == null")
     public UserDto getCurrentUser(String userId) {
         log.debug("Getting current user: userId={}", userId);
         

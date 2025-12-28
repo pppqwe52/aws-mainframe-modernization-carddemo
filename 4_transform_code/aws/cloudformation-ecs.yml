@@ -199,6 +199,7 @@ Resources:
         - Name: backend
           Image: !Ref BackendImageUri
           Essential: true
+          Memory: 1024
           PortMappings:
             - ContainerPort: 8080
               Protocol: tcp
@@ -216,12 +217,7 @@ Resources:
               Value: carddemo
             - Name: SPRING_DATASOURCE_PASSWORD
               Value: !Ref DatabasePassword
-            - Name: SPRING_REDIS_HOST
-              Value:
-                Fn::ImportValue: !Sub ${EnvironmentName}-RedisEndpoint
-            - Name: SPRING_REDIS_PORT
-              Value:
-                Fn::ImportValue: !Sub ${EnvironmentName}-RedisPort
+
             - Name: JWT_SECRET
               Value: !Ref JWTSecret
           LogConfiguration:
@@ -255,12 +251,13 @@ Resources:
         - Name: frontend
           Image: !Ref FrontendImageUri
           Essential: true
+          Memory: 512
           PortMappings:
             - ContainerPort: 80
               Protocol: tcp
           Environment:
             - Name: VITE_API_BASE_URL
-              Value: !Sub 'http://${ApplicationLoadBalancer.DNSName}/api'
+              Value: '/api'
           LogConfiguration:
             LogDriver: awslogs
             Options:
@@ -288,10 +285,10 @@ Resources:
       LaunchType: FARGATE
       NetworkConfiguration:
         AwsvpcConfiguration:
-          AssignPublicIp: DISABLED
+          AssignPublicIp: ENABLED
           Subnets:
-            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet1
-            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet2
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PublicSubnet1
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PublicSubnet2
           SecurityGroups:
             - Fn::ImportValue: !Sub ${EnvironmentName}-ECSSecurityGroup
       LoadBalancers:
@@ -318,10 +315,10 @@ Resources:
       LaunchType: FARGATE
       NetworkConfiguration:
         AwsvpcConfiguration:
-          AssignPublicIp: DISABLED
+          AssignPublicIp: ENABLED
           Subnets:
-            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet1
-            - Fn::ImportValue: !Sub ${EnvironmentName}-PrivateSubnet2
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PublicSubnet1
+            - Fn::ImportValue: !Sub ${EnvironmentName}-PublicSubnet2
           SecurityGroups:
             - Fn::ImportValue: !Sub ${EnvironmentName}-ECSSecurityGroup
       LoadBalancers:

@@ -26,7 +26,7 @@
         :min="0.01"
         :max="999999.99"
         :precision="2"
-        :step="10"
+        :step="0.01"
         controls-position="right"
         style="width: 100%"
       />

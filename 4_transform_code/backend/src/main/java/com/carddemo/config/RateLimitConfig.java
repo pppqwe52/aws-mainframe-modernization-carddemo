@@ -33,43 +33,43 @@ public class RateLimitConfig {
     
     /**
      * Get or create a bucket for authentication endpoints
-     * Limit: 5 requests per minute
+     * Limit: 10 requests per minute
      * 
      * @param key IP address or user identifier
      * @return Bucket for rate limiting
      */
     public Bucket resolveAuthBucket(String key) {
-        return cache.computeIfAbsent(key, k -> createAuthBucket());
+        return cache.computeIfAbsent("auth:" + key, k -> createAuthBucket());
     }
     
     /**
      * Get or create a bucket for general API endpoints
-     * Limit: 100 requests per minute
+     * Limit: 1000 requests per minute (increased for development)
      * 
      * @param key IP address or user identifier
      * @return Bucket for rate limiting
      */
     public Bucket resolveApiBucket(String key) {
-        return cache.computeIfAbsent(key, k -> createApiBucket());
+        return cache.computeIfAbsent("api:" + key, k -> createApiBucket());
     }
     
     /**
      * Get or create a bucket for transaction creation endpoints
-     * Limit: 20 requests per minute
+     * Limit: 50 requests per minute
      * 
      * @param key IP address or user identifier
      * @return Bucket for rate limiting
      */
     public Bucket resolveTransactionBucket(String key) {
-        return cache.computeIfAbsent(key, k -> createTransactionBucket());
+        return cache.computeIfAbsent("transaction:" + key, k -> createTransactionBucket());
     }
     
     /**
      * Create bucket for authentication endpoints
-     * 5 requests per minute with greedy refill
+     * 10 requests per minute with greedy refill
      */
     private Bucket createAuthBucket() {
-        Bandwidth limit = Bandwidth.classic(5, Refill.greedy(5, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.classic(10, Refill.greedy(10, Duration.ofMinutes(1)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();
@@ -77,10 +77,10 @@ public class RateLimitConfig {
     
     /**
      * Create bucket for general API endpoints
-     * 100 requests per minute with greedy refill
+     * 1000 requests per minute with greedy refill (16.67 per second)
      */
     private Bucket createApiBucket() {
-        Bandwidth limit = Bandwidth.classic(100, Refill.greedy(100, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.classic(1000, Refill.greedy(1000, Duration.ofMinutes(1)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();
@@ -88,10 +88,10 @@ public class RateLimitConfig {
     
     /**
      * Create bucket for transaction creation endpoints
-     * 20 requests per minute with greedy refill
+     * 50 requests per minute with greedy refill
      */
     private Bucket createTransactionBucket() {
-        Bandwidth limit = Bandwidth.classic(20, Refill.greedy(20, Duration.ofMinutes(1)));
+        Bandwidth limit = Bandwidth.classic(50, Refill.greedy(50, Duration.ofMinutes(1)));
         return Bucket.builder()
                 .addLimit(limit)
                 .build();

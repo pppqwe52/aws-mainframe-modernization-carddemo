@@ -1,0 +1,41 @@
+{
+  "name": "carddemo-frontend-bdd-tests",
+  "version": "1.0.0",
+  "description": "BDD tests for CardDemo frontend login functionality",
+  "scripts": {
+    "test:bdd": "cypress run --browser chrome",
+    "test:bdd:open": "cypress open --browser chrome",
+    "test:bdd:headed": "cypress run --browser chrome --headed",
+    "test:bdd:headless": "cypress run --browser chrome --headless"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^20.1.2",
+    "@cypress/webpack-preprocessor": "^7.0.2",
+    "@types/node": "^20.10.0",
+    "cypress": "^13.6.0",
+    "cypress-axe": "^1.5.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.3.0",
+    "webpack": "^5.104.1"
+  },
+  "cypress-cucumber-preprocessor": {
+    "nonGlobalStepDefinitions": false,
+    "stepDefinitions": [
+      "step_definitions/**/*.{js,ts}"
+    ],
+    "cucumberJson": {
+      "generate": true,
+      "outputFolder": "cypress/reports/cucumber-json",
+      "filePrefix": "",
+      "fileSuffix": ".cucumber"
+    },
+    "messages": {
+      "enabled": true,
+      "output": "cypress/reports/cucumber-messages.ndjson"
+    },
+    "html": {
+      "enabled": true,
+      "output": "cypress/reports/cucumber-html-report.html"
+    }
+  }
+}

@@ -43,6 +43,8 @@ const transactionStore = useTransactionStore();
 const handleSubmit = async (data: CreateTransactionRequest) => {
   try {
     await transactionStore.createTransaction(data);
+    // 刷新交易列表以顯示新交易
+    await transactionStore.fetchTransactions({ page: 0, pageSize: 10 });
     ElMessage.success('交易已成功建立');
     router.push({ name: 'TransactionList' });
   } catch (error) {

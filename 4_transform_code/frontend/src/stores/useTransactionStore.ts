@@ -47,13 +47,13 @@ export const useTransactionStore = defineStore('transaction', () => {
       const response = await transactionApi.getTransactions(filters.value);
 
       if (response.success && response.data) {
-        transactions.value = response.data.data;
-        total.value = response.data.total;
-        totalPages.value = response.data.totalPages;
+        transactions.value = response.data.transactions || [];
+        total.value = response.data.totalItems || 0;
+        totalPages.value = response.data.totalPages || 0;
         
         // Update filter state with response values
-        filters.value.page = response.data.page;
-        filters.value.pageSize = response.data.pageSize;
+        filters.value.page = response.data.currentPage || 0;
+        filters.value.pageSize = newFilters?.pageSize || filters.value.pageSize;
       } else {
         throw new Error(response.message || 'Failed to fetch transactions');
       }
@@ -104,8 +104,9 @@ export const useTransactionStore = defineStore('transaction', () => {
       const response = await transactionApi.createTransaction(transactionData);
 
       if (response.success && response.data) {
-        // Add new transaction to the list
+        // Add new transaction to the beginning of the list and re-sort by date
         transactions.value.unshift(response.data);
+        transactions.value.sort((a, b) => new Date(b.tranDate).getTime() - new Date(a.tranDate).getTime());
         total.value += 1;
         return response.data;
       } else {

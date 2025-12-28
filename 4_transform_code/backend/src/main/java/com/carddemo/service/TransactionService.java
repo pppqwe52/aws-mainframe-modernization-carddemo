@@ -8,12 +8,14 @@ import com.carddemo.exception.ResourceNotFoundException;
 import com.carddemo.repository.AccountRepository;
 import com.carddemo.repository.CardRepository;
 import com.carddemo.repository.TransactionRepository;
+import com.carddemo.repository.TransactionSpecification;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +58,8 @@ public class TransactionService {
         int page = filterDto.getPage() != null ? filterDto.getPage() : 0;
         int pageSize = filterDto.getPageSize() != null ? filterDto.getPageSize() : 20;
         
+        log.info("Pagination parameters - page: {}, pageSize: {}", page, pageSize);
+        
         // Set default sort if not provided
         String sortBy = filterDto.getSortBy() != null ? filterDto.getSortBy() : "tranDate";
         String sortDirection = filterDto.getSortDirection() != null ? filterDto.getSortDirection() : "DESC";
@@ -63,19 +67,33 @@ public class TransactionService {
         Sort sort = Sort.by(Sort.Direction.fromString(sortDirection), sortBy);
         Pageable pageable = PageRequest.of(page, pageSize, sort);
         
-        // Use the custom query with filters
-        Page<Transaction> transactionPage = transactionRepository.findByFilters(
+        // Use Specification for dynamic filtering
+        Specification<Transaction> spec = TransactionSpecification.withFilters(
                 filterDto.getCardNum(),
                 filterDto.getStartDate(),
                 filterDto.getEndDate(),
                 filterDto.getTranTypeCd(),
                 filterDto.getTranCatCd(),
                 filterDto.getMinAmount(),
-                filterDto.getMaxAmount(),
-                pageable
+                filterDto.getMaxAmount()
         );
         
-        log.info("Found {} transactions", transactionPage.getTotalElements());
+        Page<Transaction> transactionPage = transactionRepository.findAll(spec, pageable);
+        
+        log.info("Pagination parameters - page: {}, pageSize: {}", page, pageSize);
+        log.info("Found {} transactions, totalPages: {}, currentPage: {}, pageSize: {}, contentSize: {}", 
+                transactionPage.getTotalElements(), 
+                transactionPage.getTotalPages(),
+                transactionPage.getNumber(),
+                transactionPage.getSize(),
+                transactionPage.getContent().size());
+        
+        // Debug: Test simple pagination without specification
+        Page<Transaction> simplePage = transactionRepository.findAll(pageable);
+        log.info("Simple pagination test - totalElements: {}, totalPages: {}, contentSize: {}", 
+                simplePage.getTotalElements(), 
+                simplePage.getTotalPages(),
+                simplePage.getContent().size());
         
         return transactionPage.map(this::convertToDto);
     }
@@ -204,19 +222,17 @@ public class TransactionService {
         log.info("Generating transaction report with filters: {}", filterDto);
         
         // Get all transactions matching filters (without pagination for report)
-        Pageable unpaged = Pageable.unpaged();
-        Page<Transaction> transactionPage = transactionRepository.findByFilters(
+        Specification<Transaction> spec = TransactionSpecification.withFilters(
                 filterDto.getCardNum(),
                 filterDto.getStartDate(),
                 filterDto.getEndDate(),
                 filterDto.getTranTypeCd(),
                 filterDto.getTranCatCd(),
                 filterDto.getMinAmount(),
-                filterDto.getMaxAmount(),
-                unpaged
+                filterDto.getMaxAmount()
         );
         
-        List<Transaction> transactions = transactionPage.getContent();
+        List<Transaction> transactions = transactionRepository.findAll(spec);
         
         // Calculate summary statistics
         long totalTransactions = transactions.size();

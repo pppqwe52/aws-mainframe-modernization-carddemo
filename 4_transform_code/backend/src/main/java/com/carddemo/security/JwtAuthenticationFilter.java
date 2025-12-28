@@ -63,8 +63,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain) throws ServletException, IOException {
         
         try {
-            // 1. Extract JWT Token from httpOnly cookie
-            String jwt = extractJwtFromCookie(request);
+            // 1. Extract JWT Token from httpOnly cookie or Authorization header
+            String jwt = extractJwtFromRequest(request);
             
             // 2. Validate token and set authentication information
             if (StringUtils.hasText(jwt)) {
@@ -91,7 +91,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.clearContext();
                 }
             } else {
-                log.debug("No JWT Token found in request cookies");
+                log.debug("No JWT Token found in request");
             }
             
         } catch (Exception ex) {
@@ -104,6 +104,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         // 3. Continue filter chain
         // Let Spring Security handle unauthorized access through its exception handling
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Extract JWT Token from request
+     * 
+     * Tries to extract token from:
+     * 1. Authorization header (Bearer token)
+     * 2. httpOnly cookie (accessToken)
+     * 
+     * @param request HTTP request
+     * @return JWT Token string, or null if not found
+     * 
+     * Requirement: 1.3
+     */
+    private String extractJwtFromRequest(HttpServletRequest request) {
+        // First, try to get token from Authorization header
+        String bearerToken = request.getHeader("Authorization");
+        if (StringUtils.hasText(bearerToken) && bearerToken.startsWith("Bearer ")) {
+            String token = bearerToken.substring(7);
+            log.debug("Extracted JWT Token from Authorization header: {}...", 
+                     token.substring(0, Math.min(20, token.length())));
+            return token;
+        }
+        
+        // If not found in header, try cookie
+        return extractJwtFromCookie(request);
     }
 
     /**
