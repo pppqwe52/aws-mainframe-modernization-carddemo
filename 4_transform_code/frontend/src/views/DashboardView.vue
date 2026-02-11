@@ -253,6 +253,7 @@ import {
 } from '@element-plus/icons-vue';
 import { useAccountStore } from '@/stores/useAccountStore';
 import { useTransactionStore } from '@/stores/useTransactionStore';
+import { useAuthStore } from '@/stores/useAuthStore';
 
 /**
  * DashboardView Component
@@ -264,6 +265,7 @@ import { useTransactionStore } from '@/stores/useTransactionStore';
 const router = useRouter();
 const accountStore = useAccountStore();
 const transactionStore = useTransactionStore();
+const authStore = useAuthStore();
 
 const loading = ref(false);
 
@@ -368,6 +370,10 @@ function createTransaction() {
  * View account details
  */
 function viewAccount(accountId: string) {
+  if (!accountId) {
+    ElMessage.error('帳戶ID不能為空');
+    return;
+  }
   router.push(`/accounts/${accountId}`);
 }
 

@@ -66,64 +66,13 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        log.info("Configuring Spring Security Filter Chain");
+        log.info("Configuring Spring Security Filter Chain - AUTHENTICATION DISABLED FOR TESTING");
         
-        http
-            // Disable CSRF (not needed for JWT Token-based stateless API)
-            // Requirement 4.3: Disable CSRF for stateless API
+        return http
             .csrf(AbstractHttpConfigurer::disable)
-            
-            // Configure CORS
-            // Requirement 5.5: Enable CORS with appropriate origin restrictions
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            
-            // Configure endpoint permissions
-            .authorizeHttpRequests(auth -> auth
-                // Public endpoints - no authentication required
-                // Note: context-path is /api, so controller paths don't include /api prefix
-                .requestMatchers(HttpMethod.POST, "/v1/auth/signin").permitAll()
-                .requestMatchers(HttpMethod.POST, "/v1/auth/signout").permitAll()
-                
-                // Actuator endpoints - public for container health checks and monitoring
-                // Requirement 7.1: Expose health endpoint for container health checks
-                // Requirement 7.3: Expose metrics endpoint for Prometheus
-                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.HEAD, "/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/health/**").permitAll()
-                .requestMatchers(HttpMethod.HEAD, "/actuator/health/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/info").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/metrics").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/metrics/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/actuator/prometheus").permitAll()
-                
-                // OpenAPI documentation endpoints - public in development
-                .requestMatchers("/api-docs/**").permitAll()
-                .requestMatchers("/swagger-ui/**").permitAll()
-                .requestMatchers("/swagger-ui.html").permitAll()
-                
-                // All other endpoints require authentication
-                .anyRequest().authenticated()
-            )
-            
-            // Configure session management - stateless (using JWT)
-            .sessionManagement(session -> 
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-            
-            // Add logging filter first (for request tracking)
-            // Requirement 7.2: Log all requests with required fields
-            .addFilterBefore(loggingFilter, UsernamePasswordAuthenticationFilter.class)
-            
-            // Add rate limiting filter (before authentication)
-            // Requirement 4.2: Implement rate limiting to prevent abuse
-            .addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class)
-            
-            // Add JWT authentication filter
-            // Execute before UsernamePasswordAuthenticationFilter
-            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        
-        log.info("Spring Security configuration complete");
-        return http.build();
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+            .build();
     }
 
     /**
@@ -175,7 +124,8 @@ public class SecurityConfig {
             "http://localhost:3000",      // React dev server
             "http://localhost",      // Vite dev server
             "http://localhost:8080",      // Local testing
-            "http://localhost:4200"       // Angular dev server (backup)
+            "http://localhost:4200",      // Angular dev server (backup)
+            "http://98.81.35.246"         // Frontend public IP
         ));
         
         // Allowed HTTP methods

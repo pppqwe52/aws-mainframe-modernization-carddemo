@@ -35,7 +35,14 @@ export const useAuthStore = defineStore('auth', () => {
       const response = await authApi.signin(credentials);
       
       if (response.success && response.data) {
-        user.value = response.data.user;
+        // Transform backend response to match frontend User interface
+        const backendData = response.data as any;
+        user.value = {
+          userId: backendData.userId,
+          firstName: backendData.userName || 'User',
+          lastName: '',
+          userType: backendData.userType
+        };
       } else {
         throw new Error(response.message || 'Login failed');
       }
